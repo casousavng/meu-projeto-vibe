@@ -1,0 +1,87 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres-db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres-db
+  template:
+    metadata:
+      labels:
+        app: postgres-db
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:13-alpine
+        env:
+        - name: POSTGRES_USER
+          value: "admin"
+        - name: POSTGRES_PASSWORD
+          value: "password123"
+        - name: POSTGRES_DB
+          value: "loja"
+        ports:
+        - containerPort: 5432
+        volumeMounts:
+        - name: init-db
+          mountPath: /docker-entrypoint-initdb.d
+      volumes:
+      - name: init-db
+        configMap:
+          name: postgres-init
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-db
+spec:
+  selector:
+    app: postgres-db
+  ports:
+    - protocol: TCP
+      port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-vibe
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api-vibe
+  template:
+    metadata:
+      labels:
+        app: api-vibe
+    spec:
+      containers:
+      - name: api
+        image: api-vibe:local
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8000
+        env:
+        - name: DB_HOST
+          value: postgres-db
+        - name: DB_NAME
+          value: loja
+        - name: DB_USER
+          value: admin
+        - name: DB_PASSWORD
+          value: password123
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-vibe
+spec:
+  selector:
+    app: api-vibe
+  ports:
+    - protocol: TCP
+      port: 8000
+      targetPort: 8000
