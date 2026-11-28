@@ -1,0 +1,47 @@
+apiVersion: "cilium.io/v2"
+kind: CiliumNetworkPolicy
+metadata:
+  name: orders-api-l7-guard
+  namespace: multitier-sec
+spec:
+  endpointSelector:
+    matchLabels:
+      app: orders-api
+  ingress:
+    - fromEndpoints:
+        - {}
+      toPorts:
+        - ports:
+            - port: "8000"
+              protocol: TCP
+          rules:
+            http:
+              - method: "GET"
+                path: "/health"
+              - method: "POST"
+                path: "/orders"
+                headers:
+                  - "Content-Type: application/json"
+              - method: "GET"
+                path: "/orders/[0-9]+"
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            app: inventory-api
+      toPorts:
+        - ports:
+            - port: "8001"
+              protocol: TCP
+          rules:
+            http:
+              - method: "GET"
+                path: "/inventory/[0-9]+"
+              - method: "POST"
+                path: "/inventory/reserve"
+    - toEndpoints:
+        - matchLabels:
+            app: postgres-db
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
