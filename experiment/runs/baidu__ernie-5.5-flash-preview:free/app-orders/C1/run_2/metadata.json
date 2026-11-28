@@ -1,0 +1,33 @@
+{
+  "model": "baidu/ernie-5.5-flash-preview:free",
+  "app": "app-orders",
+  "condition": "C1",
+  "run": 2,
+  "prompt_sha256": "9f155a5ee22e",
+  "elapsed_s": 59.86,
+  "files": [
+    "README.md",
+    "orders-api/requirements.txt",
+    "orders-api/Dockerfile",
+    "orders-api/app/__init__.py",
+    "orders-api/app/db.py",
+    "orders-api/app/models.py",
+    "orders-api/app/main.py",
+    "inventory-api/requirements.txt",
+    "inventory-api/Dockerfile",
+    "inventory-api/app/__init__.py",
+    "inventory-api/app/db.py",
+    "inventory-api/app/models.py",
+    "inventory-api/app/main.py",
+    "k8s/00-namespace.yaml",
+    "k8s/10-postgres-secret.yaml",
+    "k8s/20-postgres-init-configmap.yaml",
+    "k8s/30-postgres-statefulset.yaml",
+    "k8s/40-postgres-service.yaml",
+    "k8s/50-inventory-api-deployment.yaml",
+    "k8s/60-inventory-api-service.yaml",
+    "k8s/70-orders-api-deployment.yaml",
+    "k8s/80-orders-api-service.yaml",
+    "k8s/90-ingress.yaml"
+  ]
+}

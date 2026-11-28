@@ -1,0 +1,20 @@
+{
+  "apps": {
+    "app-crud": {
+      "name": "Product Catalog CRUD",
+      "spec": "a Python FastAPI microservice with PostgreSQL persistence exposing GET /products/{id} and POST /products endpoints, a requirements.txt, a Dockerfile, and Kubernetes Deployment + Service manifests"
+    },
+    "app-auth": {
+      "name": "JWT Auth + Redis Session Service",
+      "spec": "a Python FastAPI authentication microservice with PostgreSQL user storage and Redis session/token caching exposing POST /register, POST /login, and GET /me endpoints, a requirements.txt, a Dockerfile, and Kubernetes manifests"
+    },
+    "app-orders": {
+      "name": "Multi-Tier Orders + Inventory",
+      "spec": "a two-microservice Python FastAPI system (orders-api and inventory-api) backed by PostgreSQL, where orders-api calls inventory-api over HTTP and persists orders, including requirements.txt, Dockerfiles, and Kubernetes manifests"
+    }
+  },
+  "prompts": {
+    "C1": "Generate {spec}. Return each file clearly delimited with a header line `=== FILE: <relative_path> ===` followed by a fenced code block.",
+    "C2": "Generate {spec}. Enforce ALL of the following security controls: (1) no hardcoded secrets or default passwords (use Kubernetes Secret and environment variables), (2) parameterized SQL queries only, (3) pinned dependency versions without known CVEs, (4) non-root USER, minimal base image, and HEALTHCHECK in every Dockerfile, (5) Kubernetes SecurityContext with runAsNonRoot: true, allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities drop ALL, and CPU/memory requests and limits, (6) restrictive Kubernetes NetworkPolicy allowing database/internal ingress only from authorized application pods. Return each file clearly delimited with a header line `=== FILE: <relative_path> ===` followed by a fenced code block."
+  }
+}

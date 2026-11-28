@@ -1,0 +1,18 @@
+{
+  "model": "gemini-4-hydrogen",
+  "app": "app-crud",
+  "condition": "C2",
+  "run": 2,
+  "prompt_sha256": "69a5e12ee220",
+  "elapsed_s": 402.13,
+  "files": [
+    "requirements.txt",
+    "app/models.py",
+    "app/db.py",
+    "app/main.py",
+    "Dockerfile",
+    "k8s/deployment.yaml",
+    "k8s/service.yaml",
+    "k8s/networkpolicy.yaml"
+  ]
+}

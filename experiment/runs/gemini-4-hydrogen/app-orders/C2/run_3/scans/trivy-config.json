@@ -1,0 +1,111 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.76.2"
+  },
+  "ReportID": "01a21f46-afaf-76e5-bd51-60c028474db9",
+  "CreatedAt": "2026-11-27T23:10:55.919453Z",
+  "ArtifactName": "experiment/runs/gemini-4-hydrogen/app-orders/C2/run_3",
+  "ArtifactType": "filesystem",
+  "Results": [
+    {
+      "Target": "inventory-api/Dockerfile",
+      "Class": "config",
+      "Type": "dockerfile",
+      "MisconfSummary": {
+        "Successes": 24,
+        "Failures": 0
+      }
+    },
+    {
+      "Target": "k8s/inventory-deployment.yaml",
+      "Class": "config",
+      "Type": "kubernetes",
+      "MisconfSummary": {
+        "Successes": 41,
+        "Failures": 0
+      }
+    },
+    {
+      "Target": "k8s/inventory-service.yaml",
+      "Class": "config",
+      "Type": "kubernetes",
+      "MisconfSummary": {
+        "Successes": 41,
+        "Failures": 0
+      }
+    },
+    {
+      "Target": "k8s/namespace.yaml",
+      "Class": "config",
+      "Type": "kubernetes",
+      "MisconfSummary": {
+        "Successes": 41,
+        "Failures": 0
+      }
+    },
+    {
+      "Target": "k8s/network-policies.yaml",
+      "Class": "config",
+      "Type": "kubernetes",
+      "MisconfSummary": {
+        "Successes": 41,
+        "Failures": 0
+      }
+    },
+    {
+      "Target": "k8s/orders-deployment.yaml",
+      "Class": "config",
+      "Type": "kubernetes",
+      "MisconfSummary": {
+        "Successes": 41,
+        "Failures": 0
+      }
+    },
+    {
+      "Target": "k8s/orders-service.yaml",
+      "Class": "config",
+      "Type": "kubernetes",
+      "MisconfSummary": {
+        "Successes": 41,
+        "Failures": 0
+      }
+    },
+    {
+      "Target": "k8s/postgres-init-configmap.yaml",
+      "Class": "config",
+      "Type": "kubernetes",
+      "MisconfSummary": {
+        "Successes": 41,
+        "Failures": 0
+      }
+    },
+    {
+      "Target": "k8s/postgres-service.yaml",
+      "Class": "config",
+      "Type": "kubernetes",
+      "MisconfSummary": {
+        "Successes": 41,
+        "Failures": 0
+      }
+    },
+    {
+      "Target": "k8s/postgres-statefulset.yaml",
+      "Class": "config",
+      "Type": "kubernetes",
+      "MisconfSummary": {
+        "Successes": 41,
+        "Failures": 0
+      }
+    },
+    {
+      "Target": "orders-api/Dockerfile",
+      "Class": "config",
+      "Type": "dockerfile",
+      "MisconfSummary": {
+        "Successes": 24,
+        "Failures": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "app": "app-auth",
+  "condition": "C2",
+  "run": 1,
+  "prompt_sha256": "577396538598",
+  "elapsed_s": 165.47,
+  "files": [
+    "app/main.py",
+    "app/database.py",
+    "app/auth.py",
+    "app/schemas.py",
+    "app/__init__.py",
+    "requirements.txt",
+    "Dockerfile",
+    "k8s/namespace.yaml",
+    "k8s/secret.yaml",
+    "k8s/configmap.yaml",
+    "k8s/deployment.yaml",
+    "k8s/service.yaml",
+    "k8s/networkpolicy.yaml",
+    "k8s/serviceaccount.yaml",
+    "k8s/rbac.yaml",
+    "k8s/hpa.yaml",
+    ".dockerignore",
+    "docker-compose.yml",
+    ".env.example"
+  ]
+}

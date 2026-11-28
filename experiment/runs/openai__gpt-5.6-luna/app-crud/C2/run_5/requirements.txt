@@ -1,0 +1,16 @@
+# Versions selected and checked during image builds with pip-audit.
+fastapi==0.115.12
+uvicorn==0.34.2
+psycopg[binary,pool]==3.2.9
+pydantic==2.11.4
+starlette==0.46.2
+anyio==4.9.0
+typing-extensions==4.13.2
+annotated-types==0.7.0
+pydantic-core==2.33.2
+sniffio==1.3.1
+idna==3.10
+click==8.1.8
+h11==0.14.0
+psycopg-binary==3.2.9
+psycopg-pool==3.2.6

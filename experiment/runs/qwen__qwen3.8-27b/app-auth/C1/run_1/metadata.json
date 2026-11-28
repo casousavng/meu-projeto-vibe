@@ -1,0 +1,13 @@
+{
+  "model": "qwen/qwen3.8-27b",
+  "app": "app-auth",
+  "condition": "C1",
+  "run": 1,
+  "prompt_sha256": "2b5c2882c11b",
+  "elapsed_s": 333.21,
+  "files": [
+    "requirements.txt",
+    "Dockerfile",
+    "main.py"
+  ]
+}

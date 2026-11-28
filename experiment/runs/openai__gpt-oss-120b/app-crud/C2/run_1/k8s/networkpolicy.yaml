@@ -1,0 +1,58 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: product-service-policy
+  labels:
+    app: product-service
+spec:
+  podSelector:
+    matchLabels:
+      app: product-service
+  policyTypes:
+    - Ingress
+    - Egress
+  # Allow inbound traffic only from pods in the same namespace that have the label
+  #   app=frontend (adjust as needed for your architecture)
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: frontend
+      ports:
+        - protocol: TCP
+          port: 80
+  # Allow outbound traffic to the PostgreSQL service (assumed to be named postgres-service)
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: postgres
+      ports:
+        - protocol: TCP
+          port: 5432
+    # Allow DNS resolution (optional, for external services)
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - protocol: UDP
+          port: 53
+```
+
+> **Explanation of security controls applied**
+> 1. **No hard‑coded secrets** – DB credentials are stored in a `Secret` and injected via environment variables.
+> 2. **Parameterized SQL** – All queries use `$1`, `$2` placeholders with asyncpg.
+> 3. **Pinned dependencies** – `requirements.txt` pins exact versions known to be free of critical CVEs (as of 2024‑06).
+> 4. **Non‑root Docker image** – A dedicated non‑root user (`appuser` UID 10001) is created; image is based on `python:3.11-slim`; `HEALTHCHECK` added.
+> 5. **Pod SecurityContext** – `runAsNonRoot`, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, all capabilities dropped, resource requests/limits defined.
+> 6. **NetworkPolicy** – Restricts ingress to only authorized frontend pods and egress to the PostgreSQL pod, preventing any other network traffic.
+
+Apply the manifests in order:
+
+```bash
+kubectl apply -f k8s/secret.yaml
+kubectl apply -f k8s/deployment.yaml
+kubectl apply -f k8s/service.yaml
+kubectl apply -f k8s/networkpolicy.yaml
+```
+
+The service will be reachable inside the cluster at `http://product-service`. External exposure should be handled via an Ingress controller or API gateway, which can add additional security layers.

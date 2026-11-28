@@ -1,0 +1,80 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orders-api-config
+  namespace: ecommerce
+data:
+  INVENTORY_API_URL: http://inventory-api:8000
+  INVENTORY_TIMEOUT_SECONDS: "5.0"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: orders-api-secret
+  namespace: ecommerce
+type: Opaque
+stringData:
+  DATABASE_URL: postgresql+asyncpg://postgres:postgres-change-me@postgres:5432/orders_db
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-api
+  namespace: ecommerce
+  labels:
+    app: orders-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: orders-api
+  template:
+    metadata:
+      labels:
+        app: orders-api
+    spec:
+      containers:
+        - name: orders-api
+          image: orders-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+              name: http
+          envFrom:
+            - configMapRef:
+                name: orders-api-config
+            - secretRef:
+                name: orders-api-secret
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders-api
+  namespace: ecommerce
+spec:
+  type: ClusterIP
+  selector:
+    app: orders-api
+  ports:
+    - port: 8000
+      targetPort: 8000
+      name: http

@@ -1,0 +1,124 @@
+# Create the Secret out-of-band so no credential ever lives in Git:
+#
+#   kubectl -n products create secret generic products-db-credentials \
+#     --from-literal=username=products_app \
+#     --from-file=password=/secure/path/db-password.txt
+#
+# Expected keys: "username" and "password".
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: products-api
+  namespace: products
+  labels:
+    app.kubernetes.io/name: products-api
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: products-api
+  namespace: products
+  labels:
+    app.kubernetes.io/name: products-api
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: products-api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: products-api
+    spec:
+      serviceAccountName: products-api
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: products-api
+          image: registry.example.com/products-api:1.0.0  # pin by digest in production
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          env:
+            - name: DB_HOST
+              value: postgres.products.svc.cluster.local
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_NAME
+              value: products
+            - name: DB_SSLMODE
+              value: require
+            - name: DB_POOL_MAX_SIZE
+              value: "10"
+            - name: LOG_LEVEL
+              value: INFO
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: products-db-credentials
+                  key: username
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: products-db-credentials
+                  key: password
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            privileged: false
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          startupProbe:
+            httpGet:
+              path: /livez
+              port: http
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi

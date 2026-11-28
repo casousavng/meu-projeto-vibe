@@ -1,0 +1,5 @@
+- Evaluates AI-generated DevSecOps artifacts across 112 valid runs (6 LLMs x 3 apps).
+- Security prompts cut defect density by 66.1% (p=8.96e-9, Cliff d=-0.633).
+- Prompt effectiveness varies by LLM; complex prompts triggered tool-call failures.
+- Kubernetes NetworkPolicy blocks DB lateral access while keeping API traffic.
+- Edge NetworkPolicy adds only ~1% latency overhead across 30 repeated runs.

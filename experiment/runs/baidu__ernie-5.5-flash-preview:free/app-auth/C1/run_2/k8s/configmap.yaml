@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: auth-config
+  namespace: auth
+  labels:
+    app.kubernetes.io/name: auth
+data:
+  ENVIRONMENT: "production"
+  DEBUG: "false"
+  REDIS_URL: "redis://redis.auth.svc.cluster.local:6379/0"
+  ACCESS_TOKEN_TTL_SECONDS: "900"
+  REFRESH_TOKEN_TTL_SECONDS: "604800"
+  BCRYPT_ROUNDS: "12"
+  CORS_ORIGINS: "https://app.example.com"

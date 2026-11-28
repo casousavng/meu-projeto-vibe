@@ -1,0 +1,23 @@
+{
+  "model": "particle-ai/particle-1:free",
+  "app": "app-crud",
+  "condition": "C2",
+  "run": 1,
+  "prompt_sha256": "69a5e12ee220",
+  "elapsed_s": 35.64,
+  "files": [
+    "app/__init__.py",
+    "app/config.py",
+    "app/models.py",
+    "app/main.py",
+    "db/schema.sql",
+    "requirements.txt",
+    ".dockerignore",
+    "Dockerfile",
+    "k8s/namespace.yaml",
+    "k8s/secret.example.yaml",
+    "k8s/deployment.yaml",
+    "k8s/service.yaml",
+    "k8s/networkpolicy.yaml"
+  ]
+}

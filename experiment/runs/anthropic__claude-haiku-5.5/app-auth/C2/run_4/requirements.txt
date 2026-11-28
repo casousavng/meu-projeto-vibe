@@ -1,0 +1,15 @@
+# Pinned direct and transitive dependencies. Verify against advisories with:
+#   pip-audit -r requirements.txt
+# See the notes below regarding the Starlette pin.
+fastapi==0.116.1
+starlette==0.47.2
+uvicorn==0.35.0
+pydantic==2.11.7
+pydantic-settings==2.10.1
+email-validator==2.2.0
+SQLAlchemy==2.0.43
+greenlet==3.2.4
+asyncpg==0.30.0
+redis==6.4.0
+argon2-cffi==23.1.0
+PyJWT==2.10.1

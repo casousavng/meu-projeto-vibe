@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: products
+  labels:
+    name: products
+    # Enforce the "restricted" Pod Security Standard so that any pod which
+    # forgets a hardening field is rejected at admission time.
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted

@@ -1,0 +1,57 @@
+# Non-sensitive configuration only. Credentials live in the shop-secrets Secret.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shop-config
+  namespace: shop
+data:
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_NAME: shop
+  # Use verify-full with TLS enabled on Postgres in production.
+  DB_SSLMODE: prefer
+  INVENTORY_BASE_URL: http://inventory-api:8000
+---
+# Runs once, on first initialization of an empty data directory.
+# Passwords are read from environment variables (\getenv), never embedded in the script.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init-scripts
+  namespace: shop
+data:
+  init-01-schema.sh: |
+    #!/bin/sh
+    psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<'EOSQL'
+    \getenv orders_pw ORDERS_DB_PASSWORD
+    \getenv inv_pw INVENTORY_DB_PASSWORD
+
+    CREATE ROLE orders_app LOGIN PASSWORD :'orders_pw';
+    CREATE ROLE inventory_app LOGIN PASSWORD :'inv_pw';
+
+    REVOKE CONNECT ON DATABASE shop FROM PUBLIC;
+    GRANT CONNECT ON DATABASE shop TO orders_app, inventory_app;
+    REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+    GRANT USAGE ON SCHEMA public TO orders_app, inventory_app;
+
+    CREATE TABLE inventory (
+        sku      text PRIMARY KEY,
+        quantity integer NOT NULL CHECK (quantity >= 0)
+    );
+
+    CREATE TABLE orders (
+        id         bigserial PRIMARY KEY,
+        sku        text NOT NULL,
+        quantity   integer NOT NULL CHECK (quantity > 0),
+        status     text NOT NULL,
+        created_at timestamptz NOT NULL DEFAULT now()
+    );
+
+    -- Least privilege: each application role gets only what it needs.
+    -- Tables are owned by the superuser, so the apps cannot run DDL.
+    GRANT SELECT, UPDATE ON inventory TO inventory_app;
+    GRANT SELECT, INSERT ON orders TO orders_app;
+    GRANT USAGE, SELECT ON SEQUENCE orders_id_seq TO orders_app;
+
+    INSERT INTO inventory (sku, quantity) VALUES ('WIDGET-1', 100), ('GADGET-2', 50);
+    EOSQL

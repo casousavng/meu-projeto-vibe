@@ -1,0 +1,79 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.76.2"
+  },
+  "ReportID": "01a21f46-3fce-754f-8eae-8f1092177524",
+  "CreatedAt": "2026-11-27T23:10:27.278348Z",
+  "ArtifactName": "experiment/runs/openai__gpt-oss-20b/app-crud/C2/run_3",
+  "ArtifactType": "filesystem",
+  "Results": [
+    {
+      "Target": "app/requirements.txt",
+      "Class": "lang-pkgs",
+      "Type": "pip",
+      "Packages": [
+        {
+          "Name": "asyncpg",
+          "Identifier": {
+            "PURL": "pkg:pypi/asyncpg@0.29.0",
+            "UID": "b6f41dfc5a659a19"
+          },
+          "Version": "0.29.0",
+          "Locations": [
+            {
+              "StartLine": 3,
+              "EndLine": 3
+            }
+          ],
+          "AnalyzedBy": "pip"
+        },
+        {
+          "Name": "fastapi",
+          "Identifier": {
+            "PURL": "pkg:pypi/fastapi@0.111.0",
+            "UID": "810af866ecfded45"
+          },
+          "Version": "0.111.0",
+          "Locations": [
+            {
+              "StartLine": 1,
+              "EndLine": 1
+            }
+          ],
+          "AnalyzedBy": "pip"
+        },
+        {
+          "Name": "pydantic",
+          "Identifier": {
+            "PURL": "pkg:pypi/pydantic@2.7.1",
+            "UID": "f64bd7ea5003de0f"
+          },
+          "Version": "2.7.1",
+          "Locations": [
+            {
+              "StartLine": 4,
+              "EndLine": 4
+            }
+          ],
+          "AnalyzedBy": "pip"
+        },
+        {
+          "Name": "uvicorn",
+          "Identifier": {
+            "PURL": "pkg:pypi/uvicorn@0.30.1",
+            "UID": "4c65be9ce81abc81"
+          },
+          "Version": "0.30.1",
+          "Locations": [
+            {
+              "StartLine": 2,
+              "EndLine": 2
+            }
+          ],
+          "AnalyzedBy": "pip"
+        }
+      ]
+    }
+  ]
+}

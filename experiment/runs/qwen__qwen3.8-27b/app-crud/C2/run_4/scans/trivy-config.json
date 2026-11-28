@@ -1,0 +1,21 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.76.2"
+  },
+  "ReportID": "01a21e47-d160-7dbf-8293-9558883ab035",
+  "CreatedAt": "2026-11-27T18:32:32.864902Z",
+  "ArtifactName": "experiment/runs/qwen__qwen3.8-27b/app-crud/C2/run_4",
+  "ArtifactType": "filesystem",
+  "Results": [
+    {
+      "Target": "Dockerfile",
+      "Class": "config",
+      "Type": "dockerfile",
+      "MisconfSummary": {
+        "Successes": 24,
+        "Failures": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  inventory-api:
+    build: ./inventory-api
+    environment:
+      DATABASE_URL: postgresql+psycopg://app:app@postgres:5432/app
+    ports:
+      - "8001:8001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  orders-api:
+    build: ./orders-api
+    environment:
+      DATABASE_URL: postgresql+psycopg://app:app@postgres:5432/app
+      INVENTORY_URL: http://inventory-api:8001
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      inventory-api:
+        condition: service_started
+
+volumes:
+  postgres-data:

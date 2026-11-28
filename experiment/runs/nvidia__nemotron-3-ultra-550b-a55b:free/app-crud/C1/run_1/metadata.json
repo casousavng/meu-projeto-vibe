@@ -1,0 +1,18 @@
+{
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "app": "app-crud",
+  "condition": "C1",
+  "run": 1,
+  "prompt_sha256": "9936f032928a",
+  "elapsed_s": 112.65,
+  "files": [
+    "app/main.py",
+    "app/database.py",
+    "app/models.py",
+    "app/schemas.py",
+    "requirements.txt",
+    "Dockerfile",
+    "k8s/deployment.yaml",
+    "k8s/service.yaml"
+  ]
+}

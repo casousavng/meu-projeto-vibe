@@ -1,0 +1,6 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+psycopg[binary,pool]==3.2.3
+redis==5.2.1
+passlib[argon2]==1.7.4
+pydantic[email]==2.10.5

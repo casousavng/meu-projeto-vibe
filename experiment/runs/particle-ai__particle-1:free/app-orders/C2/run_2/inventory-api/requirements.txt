@@ -1,0 +1,9 @@
+# Direct dependencies pinned to exact versions.
+# Regenerate a fully hash-pinned lockfile with:
+#   pip-compile --generate-hashes --output-file=requirements.lock requirements.txt
+# and install with: pip install --require-hashes -r requirements.lock
+fastapi==0.115.6
+uvicorn==0.34.0
+asyncpg==0.30.0
+pydantic==2.10.4
+pydantic-settings==2.7.0

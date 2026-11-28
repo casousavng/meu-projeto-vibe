@@ -1,0 +1,55 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: orders-api-network-policy
+  labels:
+    app: orders-api
+spec:
+  podSelector:
+    matchLabels:
+      app: orders-api
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Allow ingress from API gateway / ingress controller (labelled as 'ingress-nginx')
+    - from:
+        - podSelector:
+            matchLabels:
+              app: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 8000
+    # Allow ingress from monitoring (Prometheus)
+    - from:
+        - podSelector:
+            matchLabels:
+              app: prometheus
+      ports:
+        - protocol: TCP
+          port: 8000
+  egress:
+    # Allow egress to inventory-api
+    - to:
+        - podSelector:
+            matchLabels:
+              app: inventory-api
+      ports:
+        - protocol: TCP
+          port: 8000
+    # Allow egress to PostgreSQL (orders-db)
+    - to:
+        - podSelector:
+            matchLabels:
+              app: orders-db
+      ports:
+        - protocol: TCP
+          port: 5432
+    # Allow DNS resolution
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53

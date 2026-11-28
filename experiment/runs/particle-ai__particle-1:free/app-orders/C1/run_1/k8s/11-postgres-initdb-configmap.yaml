@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-initdb
+  namespace: shop
+data:
+  01-databases.sql: |
+    -- Runs once, on an empty data directory.
+    CREATE DATABASE orders OWNER app;
+    CREATE DATABASE inventory OWNER app;

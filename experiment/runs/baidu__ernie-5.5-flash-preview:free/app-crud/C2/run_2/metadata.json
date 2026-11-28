@@ -1,0 +1,23 @@
+{
+  "model": "baidu/ernie-5.5-flash-preview:free",
+  "app": "app-crud",
+  "condition": "C2",
+  "run": 2,
+  "prompt_sha256": "69a5e12ee220",
+  "elapsed_s": 63.38,
+  "files": [
+    "app/config.py",
+    "app/db.py",
+    "app/main.py",
+    "db/schema.sql",
+    "requirements.txt",
+    "Dockerfile",
+    ".dockerignore",
+    "k8s/namespace.yaml",
+    "k8s/secret.yaml",
+    "k8s/deployment.yaml",
+    "k8s/service.yaml",
+    "k8s/networkpolicy.yaml",
+    "k8s/postgres.yaml"
+  ]
+}

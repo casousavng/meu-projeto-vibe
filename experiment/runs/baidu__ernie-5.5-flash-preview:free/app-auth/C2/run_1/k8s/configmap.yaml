@@ -1,0 +1,30 @@
+# Non-secret configuration only. Nothing sensitive belongs in a ConfigMap.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: auth-config
+  namespace: auth-system
+  labels:
+    app.kubernetes.io/name: auth-service
+data:
+  ENVIRONMENT: "production"
+  LOG_LEVEL: "INFO"
+
+  JWT_ALGORITHM: "HS256"
+  JWT_ISSUER: "auth-service"
+  JWT_AUDIENCE: "auth-service"
+  ACCESS_TOKEN_TTL_SECONDS: "900"
+  BCRYPT_ROUNDS: "12"
+
+  RATE_LIMIT_MAX_ATTEMPTS: "10"
+  RATE_LIMIT_WINDOW_SECONDS: "60"
+
+  POSTGRES_HOST: "postgres.auth-system.svc.cluster.local"
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: "auth"
+  POSTGRES_USER: "auth_app"
+  POSTGRES_SSL: "prefer"
+
+  DB_MIN_SIZE: "1"
+  DB_MAX_SIZE: "10"
+  DB_COMMAND_TIMEOUT_SECONDS: "5"

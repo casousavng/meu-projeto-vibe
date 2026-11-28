@@ -1,0 +1,28 @@
+# Optional. Requires an ingress controller (e.g. ingress-nginx).
+# Paths are passed through unchanged, so /orders and /products reach the
+# matching FastAPI routes without any rewrite.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: commerce
+  namespace: commerce
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: commerce.example.com
+      http:
+        paths:
+          - path: /orders
+            pathType: Prefix
+            backend:
+              service:
+                name: orders-api
+                port:
+                  number: 8000
+          - path: /products
+            pathType: Prefix
+            backend:
+              service:
+                name: inventory-api
+                port:
+                  number: 8000

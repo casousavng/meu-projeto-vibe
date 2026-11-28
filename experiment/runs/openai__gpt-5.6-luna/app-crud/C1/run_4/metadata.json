@@ -1,0 +1,20 @@
+{
+  "model": "openai/gpt-5.6-luna",
+  "app": "app-crud",
+  "condition": "C1",
+  "run": 4,
+  "prompt_sha256": "9936f032928a",
+  "elapsed_s": 25.23,
+  "files": [
+    "requirements.txt",
+    "app/__init__.py",
+    "app/database.py",
+    "app/models.py",
+    "app/schemas.py",
+    "app/main.py",
+    "Dockerfile",
+    "k8s/postgres.yaml",
+    "k8s/products-deployment.yaml",
+    "k8s/products-service.yaml"
+  ]
+}

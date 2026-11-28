@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth-api
+  namespace: auth
+spec:
+  selector:
+    app: auth-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+  type: ClusterIP

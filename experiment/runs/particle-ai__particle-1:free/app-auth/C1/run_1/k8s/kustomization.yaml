@@ -1,0 +1,35 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: auth-service
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - secret.yaml
+  - postgres.yaml
+  - redis.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+  - hpa.yaml
+
+images:
+  - name: ghcr.io/example/auth-service
+    newTag: 1.0.0
+
+commonLabels:
+  app.kubernetes.io/part-of: auth-service
+```
+### Authentication Flow & Session Handling
+
+The service combines PostgreSQL for durable user records with Redis for fast session validation and login throttling.
+
+- **Registration** (`POST /register`) hashes passwords with bcrypt and stores users in PostgreSQL, returning a sanitized user object.
+- **Login** (`POST /login`) verifies credentials, issues a JWT, and caches the session in Redis with a TTL matching the token lifetime.
+- **Protected access** (`GET /me`) requires a valid bearer token whose session still exists in Redis, so revoked or expired sessions are rejected immediately.
+- **Logout** (`POST /logout`) deletes the Redis session key, invalidating the token before its natural expiry.
+- **Health checks** (`/healthz`, `/readyz`) support Kubernetes liveness and readiness probes by verifying database and Redis connectivity.
+---
+
+**Optimization Tip:** Replace the placeholder values in `k8s/secret.yaml` (database password and JWT secret) with strong, unique secrets before deploying, and update the image reference in `k8s/deployment.yaml` to your actual container registry.

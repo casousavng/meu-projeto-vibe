@@ -1,0 +1,16 @@
+# Non-sensitive configuration only. Credentials live in the Secret (see notes).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: products-api-config
+  namespace: products
+  labels:
+    app: products-api
+data:
+  DB_HOST: "postgres"
+  DB_PORT: "5432"
+  DB_NAME: "products"
+  DB_USER: "products_app"
+  DB_SSLMODE: "require"
+  DB_POOL_MAX_SIZE: "10"
+  LOG_LEVEL: "INFO"

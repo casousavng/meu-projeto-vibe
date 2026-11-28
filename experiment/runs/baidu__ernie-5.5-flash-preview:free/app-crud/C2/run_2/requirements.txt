@@ -1,0 +1,11 @@
+# Pinned dependency set (no ranges, no "latest").
+# Verify for known CVEs in CI before every build:
+#   pip install pip-audit && pip-audit -r requirements.txt
+# For stronger supply-chain guarantees, add --require-hashes with a
+# generated requirements.lock (pip-compile --generate-hashes).
+
+fastapi==0.115.6
+uvicorn==0.34.0
+asyncpg==0.30.0
+pydantic==2.10.4
+pydantic-settings==2.7.1

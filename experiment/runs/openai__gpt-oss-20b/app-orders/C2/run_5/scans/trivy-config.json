@@ -1,0 +1,21 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.76.2"
+  },
+  "ReportID": "01a21e46-f212-742e-89fc-c9759d8bb621",
+  "CreatedAt": "2026-11-27T18:31:35.698275Z",
+  "ArtifactName": "experiment/runs/openai__gpt-oss-20b/app-orders/C2/run_5",
+  "ArtifactType": "filesystem",
+  "Results": [
+    {
+      "Target": "orders-api/Dockerfile",
+      "Class": "config",
+      "Type": "dockerfile",
+      "MisconfSummary": {
+        "Successes": 24,
+        "Failures": 0
+      }
+    }
+  ]
+}

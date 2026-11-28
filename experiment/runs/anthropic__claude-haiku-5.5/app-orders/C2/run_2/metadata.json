@@ -1,0 +1,24 @@
+{
+  "model": "anthropic/claude-haiku-5.5",
+  "app": "app-orders",
+  "condition": "C2",
+  "run": 2,
+  "prompt_sha256": "655ac576683e",
+  "elapsed_s": 109.82,
+  "files": [
+    "orders-api/requirements.txt",
+    "orders-api/Dockerfile",
+    "orders-api/app/db.py",
+    "orders-api/app/main.py",
+    "inventory-api/requirements.txt",
+    "inventory-api/Dockerfile",
+    "inventory-api/app/db.py",
+    "inventory-api/app/main.py",
+    "k8s/00-namespace.yaml",
+    "k8s/01-postgres.yaml",
+    "k8s/02-inventory-api.yaml",
+    "k8s/03-orders-api.yaml",
+    "k8s/04-network-policies.yaml",
+    "scripts/create-secrets.sh"
+  ]
+}

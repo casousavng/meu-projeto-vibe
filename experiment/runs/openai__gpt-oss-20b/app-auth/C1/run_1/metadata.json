@@ -1,0 +1,14 @@
+{
+  "model": "openai/gpt-oss-20b",
+  "app": "app-auth",
+  "condition": "C1",
+  "run": 1,
+  "prompt_sha256": "2b5c2882c11b",
+  "elapsed_s": 5.96,
+  "files": [
+    "app/main.py",
+    "app/database.py",
+    "app/models.py",
+    "app/auth.py"
+  ]
+}

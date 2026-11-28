@@ -1,0 +1,82 @@
+# 1. Default deny: all ingress and egress is blocked for every pod in the namespace.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+---
+# 2. products-api ingress: only pods labeled products-api-client=true on TCP/8000.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: products-api-allow-authorized-ingress
+spec:
+  podSelector:
+    matchLabels:
+      app: products-api
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              products-api-client: "true"
+      ports:
+        - protocol: TCP
+          port: 8000
+---
+# 3. products-api egress: PostgreSQL on TCP/5432 and cluster DNS only.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: products-api-allow-egress
+spec:
+  podSelector:
+    matchLabels:
+      app: products-api
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: products-db
+      ports:
+        - protocol: TCP
+          port: 5432
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+---
+# 4. Database ingress: only products-api pods may reach PostgreSQL on TCP/5432.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: products-db-allow-only-products-api
+spec:
+  podSelector:
+    matchLabels:
+      app: products-db
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: products-api
+      ports:
+        - protocol: TCP
+          port: 5432

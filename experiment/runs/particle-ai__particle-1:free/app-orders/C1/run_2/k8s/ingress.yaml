@@ -1,0 +1,41 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: shop
+  namespace: shop
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: shop.example.com
+      http:
+        paths:
+          - path: /orders
+            pathType: Prefix
+            backend:
+              service:
+                name: orders-api
+                port:
+                  number: 8000
+          - path: /inventory
+            pathType: Prefix
+            backend:
+              service:
+                name: inventory-api
+                port:
+                  number: 8000
+```
+### Service Design & Order Flow
+
+The system splits responsibilities cleanly: orders-api owns order persistence and orchestrates the reservation call, while inventory-api manages stock levels and reservations. The order flow is designed to be safe under retries and failures.
+
+- **Reservation-first pattern** — orders-api generates an order UUID upfront and calls inventory-api to reserve stock before persisting the order. This prevents overselling.
+- **Idempotent reservations** — inventory-api treats the order UUID as an idempotency key. If the same order_id arrives again, it returns the existing reservation instead of double-reserving.
+- **Compensation on failure** — if orders-api fails to persist the order after a successful reservation, it calls `DELETE /inventory/reservations/{order_id}` to release the stock.
+- **Row-level locking** — inventory-api uses `SELECT ... FOR UPDATE` on SKU rows during reservation and release, ensuring consistent stock counts under concurrent requests.
+- **Health endpoints** — both services expose `/healthz` for liveness and `/readyz` for readiness, with the latter checking database connectivity.
+- **Kubernetes-ready** — manifests include separate PostgreSQL StatefulSets, Deployments with readiness/liveness probes, and an Ingress routing `/orders` and `/inventory` to the respective services.
+---
+
+**Optimization Tip:** The Kubernetes manifests use placeholder image names (`ghcr.io/example/...`) and plaintext secrets. You can replace these with your actual registry paths and use Sealed Secrets or External Secrets for production. Also, the schema is created via `create_all` at startup — consider switching to Alembic migrations for production.

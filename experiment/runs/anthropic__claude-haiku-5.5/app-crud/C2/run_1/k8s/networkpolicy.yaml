@@ -1,0 +1,102 @@
+# Network policy model:
+#   1. Default deny all ingress and egress in the namespace.
+#   2. Only pods labeled products-api-client=true may reach products-api on 8000.
+#   3. Only products-api pods may reach PostgreSQL on 5432.
+#   4. products-api may egress only to DNS and PostgreSQL.
+#
+# Assumes PostgreSQL runs in the same namespace with label app.kubernetes.io/name=postgres.
+# If the database is external, replace the postgres egress podSelector with an
+# ipBlock for the database CIDR on TCP 5432.
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: products
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+---
+# Ingress to the API: only explicitly authorized client pods.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: products-api-ingress
+  namespace: products
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: products-api
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              products-api-client: "true"
+      ports:
+        - protocol: TCP
+          port: 8000
+    # If your CNI enforces policy on kubelet probes, add the node CIDR here:
+    # - from:
+    #     - ipBlock:
+    #         cidr: <node-cidr>
+    #   ports:
+    #     - protocol: TCP
+    #       port: 8000
+---
+# Egress from the API: DNS and PostgreSQL only.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: products-api-egress
+  namespace: products
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: products-api
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: postgres
+      ports:
+        - protocol: TCP
+          port: 5432
+---
+# Ingress to PostgreSQL: only products-api pods.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: postgres-ingress
+  namespace: products
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: postgres
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: products-api
+      ports:
+        - protocol: TCP
+          port: 5432

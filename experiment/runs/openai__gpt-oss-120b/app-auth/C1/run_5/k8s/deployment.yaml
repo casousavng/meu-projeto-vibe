@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+  labels:
+    app: auth-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: auth-service
+  template:
+    metadata:
+      labels:
+        app: auth-service
+    spec:
+      containers:
+        - name: auth-service
+          image: your-registry/auth-service:latest   # <-- replace with your image
+          ports:
+            - containerPort: 8000
+          env:
+            - name: POSTGRES_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: auth-secret
+                  key: postgres-dsn
+            - name: REDIS_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: auth-secret
+                  key: redis-dsn
+            - name: JWT_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: auth-secret
+                  key: jwt-secret
+            - name: ACCESS_TOKEN_EXPIRE_MINUTES
+              value: "60"
+          readinessProbe:
+            httpGet:
+              path: /me
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /me
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 20

@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: auth-config
+  namespace: auth-system
+data:
+  ACCESS_TOKEN_EXPIRE_MINUTES: "30"
+  REDIS_TOKEN_TTL: "1800"
+  LOG_LEVEL: "info"

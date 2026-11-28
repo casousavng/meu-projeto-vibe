@@ -1,0 +1,9 @@
+# Pinned runtime dependencies. Re-verify against current advisories
+# (e.g., `pip-audit -r requirements.txt`) before each release.
+fastapi==0.116.1
+starlette==0.47.2
+uvicorn==0.35.0
+h11==0.16.0
+pydantic==2.11.7
+SQLAlchemy==2.0.41
+psycopg[binary]==3.2.9

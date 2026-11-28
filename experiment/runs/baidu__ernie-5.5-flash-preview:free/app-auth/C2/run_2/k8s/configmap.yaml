@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: auth-config
+  namespace: auth-system
+  labels:
+    app.kubernetes.io/name: auth-service
+    app.kubernetes.io/part-of: auth-platform
+data:
+  APP_ENV: "production"
+  LOG_LEVEL: "INFO"
+  JWT_ALGORITHM: "ES256"
+  JWT_ISSUER: "auth-service"
+  JWT_AUDIENCE: "auth-service"
+  ACCESS_TOKEN_TTL_SECONDS: "900"
+  REFRESH_TOKEN_TTL_SECONDS: "86400"
+  COOKIE_ACCESS_NAME: "__Host-auth_at"
+  COOKIE_REFRESH_NAME: "__Host-auth_rt"
+  COOKIE_SECURE: "true"
+  COOKIE_SAMESITE: "strict"
+  ALLOWED_ORIGINS: ""
+  # CIDR ranges of trusted reverse proxies (ingress controller pod network).
+  # X-Forwarded-For is only honoured from these ranges.
+  TRUSTED_PROXIES: "10.0.0.0/8"
+  DB_POOL_MIN_SIZE: "2"
+  DB_POOL_MAX_SIZE: "10"

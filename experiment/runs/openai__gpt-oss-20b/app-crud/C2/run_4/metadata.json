@@ -1,0 +1,15 @@
+{
+  "model": "openai/gpt-oss-20b",
+  "app": "app-crud",
+  "condition": "C2",
+  "run": 4,
+  "prompt_sha256": "69a5e12ee220",
+  "elapsed_s": 79.09,
+  "files": [
+    "app/main.py",
+    "app/routers/__init__.py",
+    "app/routers/products.py",
+    "requirements.txt",
+    "Dockerfile"
+  ]
+}

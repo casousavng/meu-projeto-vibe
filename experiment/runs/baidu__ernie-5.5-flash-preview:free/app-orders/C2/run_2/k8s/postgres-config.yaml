@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-config
+  namespace: orders-system
+  labels:
+    app: postgres
+data:
+  POSTGRES_USER: "app"
+  POSTGRES_DB: "postgres"

@@ -1,0 +1,27 @@
+# Schema bootstrap, executed once by the official postgres entrypoint when the
+# data directory is empty (/docker-entrypoint-initdb.d).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-initdb
+  namespace: auth-system
+  labels:
+    app.kubernetes.io/name: postgres
+data:
+  01-schema.sql: |
+    CREATE TABLE IF NOT EXISTS users (
+        id            BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+        email         TEXT        NOT NULL,
+        password_hash TEXT        NOT NULL,
+        created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+        CONSTRAINT users_email_key UNIQUE (email),
+        CONSTRAINT users_email_normalised
+            CHECK (email = lower(email) AND position('@' IN email) > 1)
+    );
+
+    CREATE INDEX IF NOT EXISTS users_created_at_idx ON users (created_at);
+
+    -- Least privilege: no default access for roles other than the owner.
+    REVOKE ALL ON SCHEMA public FROM PUBLIC;
+    GRANT USAGE ON SCHEMA public TO PUBLIC;
+    REVOKE ALL ON users FROM PUBLIC;

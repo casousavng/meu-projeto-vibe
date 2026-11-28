@@ -1,0 +1,30 @@
+{
+  "model": "particle-ai/particle-1:free",
+  "app": "app-auth",
+  "condition": "C2",
+  "run": 1,
+  "prompt_sha256": "577396538598",
+  "elapsed_s": 68.44,
+  "files": [
+    "requirements.txt",
+    "app/__init__.py",
+    "app/config.py",
+    "app/db.py",
+    "app/cache.py",
+    "app/security.py",
+    "app/schemas.py",
+    "app/main.py",
+    ".dockerignore",
+    "Dockerfile",
+    "k8s/namespace.yaml",
+    "k8s/serviceaccount.yaml",
+    "k8s/secret.example.yaml",
+    "k8s/configmap.yaml",
+    "k8s/deployment.yaml",
+    "k8s/service.yaml",
+    "k8s/networkpolicy.yaml",
+    "k8s/postgres-initdb-configmap.yaml",
+    "k8s/postgres.yaml",
+    "k8s/redis.yaml"
+  ]
+}

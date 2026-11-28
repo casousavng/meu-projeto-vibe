@@ -1,0 +1,9 @@
+{
+  "model": "qwen/qwen3.8-27b",
+  "app": "app-orders",
+  "condition": "C2",
+  "run": 2,
+  "prompt_sha256": "655ac576683e",
+  "elapsed_s": 134.53,
+  "files": []
+}

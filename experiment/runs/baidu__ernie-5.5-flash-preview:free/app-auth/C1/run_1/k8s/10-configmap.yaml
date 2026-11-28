@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: auth-config
+  namespace: auth
+  labels:
+    app.kubernetes.io/name: auth-service
+data:
+  ENVIRONMENT: "production"
+  LOG_LEVEL: "INFO"
+  REDIS_URL: "redis://redis.auth.svc.cluster.local:6379/0"
+  ACCESS_TOKEN_TTL_SECONDS: "900"
+  REFRESH_TOKEN_TTL_SECONDS: "1209600"
+  DB_POOL_SIZE: "10"
+  DB_MAX_OVERFLOW: "20"
+  # Set to "false" once you introduce Alembic migrations.
+  AUTO_CREATE_TABLES: "true"

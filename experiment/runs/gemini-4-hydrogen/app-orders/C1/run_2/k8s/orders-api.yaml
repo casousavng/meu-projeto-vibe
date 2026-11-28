@@ -1,0 +1,69 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: orders-api-secret
+  namespace: ecommerce
+type: Opaque
+stringData:
+  DATABASE_URL: postgresql+psycopg2://postgres:postgres-secret-password@postgres:5432/orders_db
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orders-api-config
+  namespace: ecommerce
+data:
+  INVENTORY_SERVICE_URL: http://inventory-api:8000
+  INVENTORY_TIMEOUT_SECONDS: "5.0"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-api
+  namespace: ecommerce
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: orders-api
+  template:
+    metadata:
+      labels:
+        app: orders-api
+    spec:
+      containers:
+        - name: orders-api
+          image: orders-api:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - secretRef:
+                name: orders-api-secret
+            - configMapRef:
+                name: orders-api-config
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders-api
+  namespace: ecommerce
+spec:
+  type: LoadBalancer
+  selector:
+    app: orders-api
+  ports:
+    - port: 8000
+      targetPort: 8000

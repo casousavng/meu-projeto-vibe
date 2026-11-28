@@ -1,0 +1,15 @@
+{
+  "model": "qwen/qwen3.8-27b",
+  "app": "app-crud",
+  "condition": "C1",
+  "run": 3,
+  "prompt_sha256": "9936f032928a",
+  "elapsed_s": 13.41,
+  "files": [
+    "app/main.py",
+    "requirements.txt",
+    "Dockerfile",
+    "k8s/deployment.yaml",
+    "k8s/service.yaml"
+  ]
+}

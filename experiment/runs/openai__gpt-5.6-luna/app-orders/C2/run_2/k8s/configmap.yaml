@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: commerce-config
+  namespace: commerce
+data:
+  POSTGRES_DB: commerce
+  POSTGRES_HOST: postgres
+  INVENTORY_API_URL: http://inventory-api:8000

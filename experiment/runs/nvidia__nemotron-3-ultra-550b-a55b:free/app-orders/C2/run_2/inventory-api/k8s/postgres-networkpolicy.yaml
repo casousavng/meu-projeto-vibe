@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: inventory-db-network-policy
+  labels:
+    app: inventory-db
+spec:
+  podSelector:
+    matchLabels:
+      app: inventory-db
+  policyTypes:
+    - Ingress
+  ingress:
+    # Allow ingress only from inventory-api pods
+    - from:
+        - podSelector:
+            matchLabels:
+              app: inventory-api
+      ports:
+        - protocol: TCP
+          port: 5432

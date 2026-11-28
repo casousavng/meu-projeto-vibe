@@ -1,0 +1,16 @@
+{
+  "model": "qwen/qwen3.8-27b",
+  "app": "app-orders",
+  "condition": "C1",
+  "run": 4,
+  "prompt_sha256": "9f155a5ee22e",
+  "elapsed_s": 72.42,
+  "files": [
+    "requirements.txt",
+    "orders-api/main.py",
+    "orders-api/Dockerfile",
+    "inventory-api/main.py",
+    "inventory-api/Dockerfile",
+    "k8s/namespace.yaml"
+  ]
+}

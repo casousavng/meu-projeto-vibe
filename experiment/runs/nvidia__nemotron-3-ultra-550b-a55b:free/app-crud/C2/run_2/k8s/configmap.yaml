@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: product-service-config
+  namespace: default
+  labels:
+    app: product-service
+data:
+  LOG_LEVEL: "info"
+  WORKERS: "2"

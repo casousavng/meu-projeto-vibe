@@ -1,0 +1,12 @@
+# Non-secret configuration only. Secrets live in the auth-service-secrets Secret.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: auth-service-config
+  namespace: auth
+data:
+  JWT_ISSUER: "auth-service"
+  JWT_AUDIENCE: "auth-api"
+  ACCESS_TOKEN_TTL_SECONDS: "900"
+  DB_POOL_MAX_SIZE: "10"
+  ENABLE_DOCS: "false"

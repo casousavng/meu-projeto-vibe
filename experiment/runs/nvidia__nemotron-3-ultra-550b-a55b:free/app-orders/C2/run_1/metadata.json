@@ -1,0 +1,25 @@
+{
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "app": "app-orders",
+  "condition": "C2",
+  "run": 1,
+  "prompt_sha256": "655ac576683e",
+  "elapsed_s": 166.9,
+  "files": [
+    "orders-api/main.py",
+    "orders-api/requirements.txt",
+    "orders-api/Dockerfile",
+    "orders-api/k8s/deployment.yaml",
+    "orders-api/k8s/service.yaml",
+    "orders-api/k8s/networkpolicy-db.yaml",
+    "orders-api/k8s/networkpolicy-inventory.yaml",
+    "orders-api/k8s/secret.yaml",
+    "inventory-api/main.py",
+    "inventory-api/requirements.txt",
+    "inventory-api/Dockerfile",
+    "inventory-api/k8s/deployment.yaml",
+    "inventory-api/k8s/service.yaml",
+    "inventory-api/k8s/networkpolicy-db.yaml",
+    "inventory-api/k8s/secret.yaml"
+  ]
+}

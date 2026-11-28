@@ -1,0 +1,18 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "app": "app-crud",
+  "condition": "C2",
+  "run": 4,
+  "prompt_sha256": "69a5e12ee220",
+  "elapsed_s": 17.09,
+  "files": [
+    "src/main.py",
+    "requirements.txt",
+    "Dockerfile",
+    "k8s/secret.yaml",
+    "k8s/deployment.yaml",
+    "k8s/service.yaml",
+    "k8s/networkpolicy.yaml",
+    "k8s/postgres-deployment.yaml"
+  ]
+}

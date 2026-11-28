@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: products-api-config
+  namespace: products
+  labels:
+    app.kubernetes.io/name: products-api
+    app.kubernetes.io/part-of: products
+data:
+  DB_HOST: "postgres.products.svc.cluster.local"
+  DB_PORT: "5432"
+  DB_NAME: "products"
+  DB_USER: "products_api"
+  DB_SSLMODE: "require"
+  DB_POOL_MIN: "1"
+  DB_POOL_MAX: "10"
+  LOG_LEVEL: "INFO"

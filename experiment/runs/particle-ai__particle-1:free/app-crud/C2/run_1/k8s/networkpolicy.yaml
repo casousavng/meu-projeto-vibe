@@ -1,0 +1,74 @@
+# ---------------------------------------------------------------------------
+# 1) Application pods: deny all by default, then allow only
+#    - ingress on 8000 from the ingress controller namespace
+#    - egress on 5432 to the postgres pods in this namespace
+#    - egress on 53 to cluster DNS
+# ---------------------------------------------------------------------------
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: products-api-restrict
+  namespace: products
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: products-api
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 8000
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: postgres
+      ports:
+        - protocol: TCP
+          port: 5432
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+---
+# ---------------------------------------------------------------------------
+# 2) Database pods: accept connections on 5432 ONLY from authorized
+#    application pods (products-api) in the same namespace. Everything else,
+#    including other workloads in the cluster, is denied.
+# ---------------------------------------------------------------------------
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: postgres-allow-app-only
+  namespace: products
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: postgres
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: products-api
+      ports:
+        - protocol: TCP
+          port: 5432

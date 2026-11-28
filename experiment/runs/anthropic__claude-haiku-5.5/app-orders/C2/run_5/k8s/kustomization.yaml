@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: shop
+resources:
+  - 00-namespace.yaml
+  - postgres.yaml
+  - orders-api.yaml
+  - inventory-api.yaml
+  - networkpolicies.yaml
+configMapGenerator:
+  - name: postgres-initdb
+    files:
+      - postgres-initdb/01-create-databases.sh
+    options:
+      disableNameSuffixHash: true

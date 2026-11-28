@@ -1,0 +1,23 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "app": "app-orders",
+  "condition": "C1",
+  "run": 5,
+  "prompt_sha256": "9f155a5ee22e",
+  "elapsed_s": 37.54,
+  "files": [
+    "orders-api/app/database.py",
+    "orders-api/app/models.py",
+    "orders-api/app/schemas.py",
+    "orders-api/app/main.py",
+    "orders-api/requirements.txt",
+    "orders-api/Dockerfile",
+    "orders-api/k8s/deployment.yaml",
+    "orders-api/k8s/service.yaml",
+    "inventory-api/app/database.py",
+    "inventory-api/app/models.py",
+    "inventory-api/app/schemas.py",
+    "inventory-api/app/main.py",
+    "inventory-api/requirements.txt"
+  ]
+}

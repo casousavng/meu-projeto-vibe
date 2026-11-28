@@ -1,0 +1,24 @@
+# Optional: seeds sample stock. Safe to re-run (PUT is an upsert).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: seed-inventory
+  namespace: orders-system
+spec:
+  backoffLimit: 5
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: seed
+          image: curlimages/curl:8.8.0
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -e
+              curl -fsS -X PUT http://inventory-api:8000/items/SKU-1001 \
+                -H 'Content-Type: application/json' \
+                -d '{"name":"Widget","quantity_available":100}'
+              curl -fsS -X PUT http://inventory-api:8000/items/SKU-2002 \
+                -H 'Content-Type: application/json' \
+                -d '{"name":"Gadget","quantity_available":5}'

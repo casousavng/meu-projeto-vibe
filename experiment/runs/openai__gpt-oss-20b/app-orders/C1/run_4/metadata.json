@@ -1,0 +1,18 @@
+{
+  "model": "openai/gpt-oss-20b",
+  "app": "app-orders",
+  "condition": "C1",
+  "run": 4,
+  "prompt_sha256": "9f155a5ee22e",
+  "elapsed_s": 5.54,
+  "files": [
+    "orders-api/main.py",
+    "orders-api/models.py",
+    "orders-api/database.py",
+    "orders-api/schemas.py",
+    "orders-api/crud.py",
+    "orders-api/requirements.txt",
+    "orders-api/Dockerfile",
+    "orders-api/.env.example"
+  ]
+}

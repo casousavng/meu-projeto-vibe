@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: auth-service-config
+  namespace: auth
+  labels:
+    app.kubernetes.io/name: auth-service
+data:
+  APP_NAME: "auth-service"
+  LOG_LEVEL: "INFO"
+  ACCESS_TOKEN_TTL_SECONDS: "900"
+  USER_CACHE_TTL_SECONDS: "300"
+  DB_POOL_SIZE: "10"
+  DB_MAX_OVERFLOW: "20"
+  # Set to "false" once schema is managed by Alembic.
+  CREATE_TABLES: "true"

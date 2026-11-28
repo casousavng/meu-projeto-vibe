@@ -1,0 +1,9 @@
+.git
+.gitignore
+**/__pycache__
+**/*.pyc
+.env
+*.env
+k8s/
+tests/
+.pytest_cache

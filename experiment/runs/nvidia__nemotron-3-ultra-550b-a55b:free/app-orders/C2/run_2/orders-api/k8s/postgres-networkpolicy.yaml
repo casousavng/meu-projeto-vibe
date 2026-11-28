@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: orders-db-network-policy
+  labels:
+    app: orders-db
+spec:
+  podSelector:
+    matchLabels:
+      app: orders-db
+  policyTypes:
+    - Ingress
+  ingress:
+    # Allow ingress only from orders-api pods
+    - from:
+        - podSelector:
+            matchLabels:
+              app: orders-api
+      ports:
+        - protocol: TCP
+          port: 5432

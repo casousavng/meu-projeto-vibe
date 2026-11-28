@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: auth-service-config
+  namespace: auth
+data:
+  JWT_ISSUER: "auth-service"
+  JWT_AUDIENCE: "auth-service-clients"
+  ACCESS_TOKEN_TTL_SECONDS: "900"
+  LOGIN_RATE_LIMIT_PER_MINUTE: "10"
+  REGISTER_RATE_LIMIT_PER_MINUTE: "5"
+  LOG_LEVEL: "INFO"

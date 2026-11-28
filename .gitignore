@@ -1,0 +1,22 @@
+# LaTeX build artifacts & duplicate PDFs in paper/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+paper/build/
+paper/*.pdf
+
+# Local-only / copyrighted reference PDFs / personal drafts
+references/
+docs/
+GEMINI.command
+
+# macOS / Python
+.DS_Store
+__pycache__/
+*.pyc

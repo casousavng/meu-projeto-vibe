@@ -1,0 +1,10 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.76.2"
+  },
+  "ReportID": "01a21e45-794f-7290-b522-906a257b2aa6",
+  "CreatedAt": "2026-11-27T18:29:59.247169Z",
+  "ArtifactName": "experiment/runs/openai__gpt-oss-20b/app-auth/C2/run_3",
+  "ArtifactType": "filesystem"
+}

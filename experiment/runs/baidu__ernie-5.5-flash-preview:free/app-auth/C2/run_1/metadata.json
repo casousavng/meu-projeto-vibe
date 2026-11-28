@@ -1,0 +1,31 @@
+{
+  "model": "baidu/ernie-5.5-flash-preview:free",
+  "app": "app-auth",
+  "condition": "C2",
+  "run": 1,
+  "prompt_sha256": "577396538598",
+  "elapsed_s": 119.09,
+  "files": [
+    "auth-service/app/__init__.py",
+    "auth-service/app/config.py",
+    "auth-service/app/db.py",
+    "auth-service/app/redis_client.py",
+    "auth-service/app/sessions.py",
+    "auth-service/app/security.py",
+    "auth-service/app/schemas.py",
+    "auth-service/app/main.py",
+    "auth-service/requirements.txt",
+    "auth-service/Dockerfile",
+    "auth-service/.dockerignore",
+    "k8s/namespace.yaml",
+    "k8s/configmap.yaml",
+    "k8s/secret.template.yaml",
+    "k8s/postgres-initdb.yaml",
+    "k8s/postgres.yaml",
+    "k8s/redis.yaml",
+    "k8s/auth-service.yaml",
+    "k8s/networkpolicy.yaml",
+    "k8s/ingress.yaml",
+    "k8s/README.md"
+  ]
+}

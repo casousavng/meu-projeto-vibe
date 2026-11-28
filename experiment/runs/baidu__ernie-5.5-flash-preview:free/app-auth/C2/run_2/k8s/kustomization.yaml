@@ -1,0 +1,66 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# NOTE: k8s/secret.example.yaml is deliberately NOT listed here - it is a
+# template.  Create the real Secret out-of-band (see the header of that file).
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - postgres-init-configmap.yaml
+  - postgres.yaml
+  - redis.yaml
+  - auth-deployment.yaml
+  - service.yaml
+  - ingress.yaml
+  - pdb.yaml
+  - networkpolicy.yaml
+
+images:
+  - name: ghcr.io/example/auth-service
+    newTag: "1.0.0"
+```
+### Design Notes & Deployment
+
+The service is split into small, single-purpose modules so each security control lives in one obvious place. `config.py` fails closed on missing secrets, `database.py` contains only parameterized SQL, and `redis_client.py` stores refresh tokens as SHA-256 digests with TTLs.
+
+**Build and deploy**
+
+```bash
+# 1. Build the image (non-root, minimal, HEALTHCHECK baked in)
+docker build -t ghcr.io/example/auth-service:1.0.0 .
+
+# 2. Create the Secret out-of-band (never commit real values)
+kubectl create namespace auth-system
+kubectl -n auth-system create secret generic auth-secrets \
+  --from-literal=DATABASE_URL='postgresql://auth_app:<pw>@postgres.auth-system.svc.cluster.local:5432/authdb' \
+  --from-literal=REDIS_URL='redis://:<pw>@redis.auth-system.svc.cluster.local:6379/0' \
+  --from-literal=JWT_PRIVATE_KEY_PEM="$(cat jwt-private.pem)" \
+  --from-literal=JWT_PUBLIC_KEY_PEM="$(cat jwt-public.pem)" \
+  --from-literal=POSTGRES_PASSWORD='<pw>' \
+  --from-literal=APP_DB_PASSWORD='<pw>' \
+  --from-literal=REDIS_PASSWORD='<pw>'
+
+# 3. Apply everything
+kubectl apply -k k8s/
+```
+
+**Endpoints**
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| POST | `/register` | none | Create user (Argon2id hash, 12+ char policy) |
+| POST | `/login` | none | Issue access + refresh tokens, set `__Host-` cookies |
+| POST | `/refresh` | refresh token | Rotate tokens, invalidate old access JTI |
+| POST | `/logout` | optional | Revoke session, denylist JTI, clear cookies |
+| GET | `/me` | Bearer/cookie | Return current user |
+| GET | `/healthz`, `/readyz` | none | Liveness / readiness probes |
+
+**Security control mapping**
+
+1. **No hardcoded secrets** — all secrets come from `auth-secrets` via `env`/`valueFrom`; `secret.example.yaml` is a non-applicable template.
+2. **Parameterized SQL only** — every query in `database.py` uses `$1`/`$2` bind parameters.
+3. **Pinned dependencies** — exact versions in `requirements.txt`; run `pip-audit` in CI.
+4. **Hardened image** — `python:3.12-slim`, non-root `USER 10001`, `HEALTHCHECK` present.
+5. **Pod SecurityContext** — `runAsNonRoot`, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, `capabilities.drop: [ALL]`, CPU/memory requests and limits on every container.
+6. **NetworkPolicy** — default-deny ingress/egress, DNS allow, app→Postgres/Redis only, Postgres/Redis ingress restricted to `auth-service` pods, app ingress only from `ingress-nginx`.

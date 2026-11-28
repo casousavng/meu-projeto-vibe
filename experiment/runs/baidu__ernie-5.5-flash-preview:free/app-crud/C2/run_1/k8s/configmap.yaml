@@ -1,0 +1,9 @@
+# Non-sensitive configuration only. Secrets live in the Secret manifest.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: products-config
+  namespace: products
+data:
+  APP_ENV: "production"
+  LOG_LEVEL: "INFO"

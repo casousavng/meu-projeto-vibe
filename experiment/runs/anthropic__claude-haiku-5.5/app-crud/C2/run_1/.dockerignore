@@ -1,0 +1,12 @@
+.git
+.gitignore
+**/__pycache__
+**/*.pyc
+.env
+.env.*
+*.pem
+*.key
+k8s/
+tests/
+.pytest_cache/
+.mypy_cache/

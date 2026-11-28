@@ -1,0 +1,13 @@
+# Pinned direct and security-sensitive transitive dependencies.
+# Regenerate with hashes for production: pip-compile --generate-hashes
+# Verify continuously: pip-audit -r requirements.txt
+fastapi==0.116.1
+starlette==0.47.2            # pinned explicitly (fixes CVE-2025-54121 range)
+uvicorn==0.35.0
+h11==0.16.0                  # pinned explicitly (fixes CVE-2025-43859 range)
+pydantic==2.11.7
+asyncpg==0.30.0
+redis==5.2.1
+argon2-cffi==23.1.0
+argon2-cffi-bindings==21.2.0
+PyJWT==2.10.1               # reserved for future signed-token use; remove if unused

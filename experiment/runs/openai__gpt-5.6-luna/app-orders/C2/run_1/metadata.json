@@ -1,0 +1,22 @@
+{
+  "model": "openai/gpt-5.6-luna",
+  "app": "app-orders",
+  "condition": "C2",
+  "run": 1,
+  "prompt_sha256": "655ac576683e",
+  "elapsed_s": 41.53,
+  "files": [
+    "orders-api/requirements.txt",
+    "orders-api/Dockerfile",
+    "orders-api/main.py",
+    "inventory-api/requirements.txt",
+    "inventory-api/Dockerfile",
+    "inventory-api/main.py",
+    "k8s/namespace.yaml",
+    "k8s/secret.example.yaml",
+    "k8s/postgres.yaml",
+    "k8s/orders-api.yaml",
+    "k8s/inventory-api.yaml",
+    "k8s/network-policies.yaml"
+  ]
+}

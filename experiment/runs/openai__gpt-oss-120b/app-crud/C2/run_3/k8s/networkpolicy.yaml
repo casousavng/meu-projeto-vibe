@@ -1,0 +1,20 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-db-from-product-service
+  labels:
+    app: product-service
+spec:
+  podSelector:
+    matchLabels:
+      app: postgres   # Adjust to match your PostgreSQL pod labels
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: product-service
+      ports:
+        - protocol: TCP
+          port: 5432

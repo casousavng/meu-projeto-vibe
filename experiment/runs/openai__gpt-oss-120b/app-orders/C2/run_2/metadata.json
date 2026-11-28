@@ -1,0 +1,20 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "app": "app-orders",
+  "condition": "C2",
+  "run": 2,
+  "prompt_sha256": "655ac576683e",
+  "elapsed_s": 37.27,
+  "files": [
+    "orders-api/requirements.txt",
+    "orders-api/app/main.py",
+    "orders-api/app/Dockerfile",
+    "inventory-api/requirements.txt",
+    "inventory-api/app/main.py",
+    "inventory-api/app/Dockerfile",
+    "k8s/secret.yaml",
+    "k8s/postgres-pvc.yaml",
+    "k8s/postgres-deployment.yaml",
+    "k8s/postgres-service.yaml"
+  ]
+}

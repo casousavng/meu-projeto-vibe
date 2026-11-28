@@ -1,0 +1,10 @@
+# Runs once, on first start of an empty data directory.
+# The official image creates the "orders" DB (POSTGRES_DB) and the "shop" role (POSTGRES_USER).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init
+  namespace: shop
+data:
+  01-create-inventory-db.sql: |
+    CREATE DATABASE inventory OWNER shop;

@@ -1,0 +1,26 @@
+{
+  "model": "gemini-4-hydrogen",
+  "app": "app-auth",
+  "condition": "C1",
+  "run": 1,
+  "prompt_sha256": "2b5c2882c11b",
+  "elapsed_s": 24.05,
+  "files": [
+    "requirements.txt",
+    "app/__init__.py",
+    "app/config.py",
+    "app/database.py",
+    "app/models.py",
+    "app/schemas.py",
+    "app/security.py",
+    "app/redis_client.py",
+    "app/main.py",
+    "Dockerfile",
+    "k8s/configmap.yaml",
+    "k8s/secret.yaml",
+    "k8s/postgres.yaml",
+    "k8s/redis.yaml",
+    "k8s/deployment.yaml",
+    "k8s/service.yaml"
+  ]
+}

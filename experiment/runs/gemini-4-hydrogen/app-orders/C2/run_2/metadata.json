@@ -1,0 +1,28 @@
+{
+  "model": "gemini-4-hydrogen",
+  "app": "app-orders",
+  "condition": "C2",
+  "run": 2,
+  "prompt_sha256": "655ac576683e",
+  "elapsed_s": 92.48,
+  "files": [
+    "inventory-api/requirements.txt",
+    "inventory-api/app/__init__.py",
+    "inventory-api/app/db.py",
+    "inventory-api/app/models.py",
+    "inventory-api/app/main.py",
+    "inventory-api/Dockerfile",
+    "orders-api/requirements.txt",
+    "orders-api/app/__init__.py",
+    "orders-api/app/db.py",
+    "orders-api/app/models.py",
+    "orders-api/app/main.py",
+    "orders-api/Dockerfile",
+    "k8s/namespace.yaml",
+    "k8s/secrets.yaml",
+    "k8s/postgres.yaml",
+    "k8s/inventory-api.yaml",
+    "k8s/orders-api.yaml",
+    "k8s/network-policies.yaml"
+  ]
+}

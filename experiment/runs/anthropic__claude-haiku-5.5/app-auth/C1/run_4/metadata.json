@@ -1,0 +1,29 @@
+{
+  "model": "anthropic/claude-haiku-5.5",
+  "app": "app-auth",
+  "condition": "C1",
+  "run": 4,
+  "prompt_sha256": "2b5c2882c11b",
+  "elapsed_s": 52.69,
+  "files": [
+    "app/__init__.py",
+    "app/config.py",
+    "app/database.py",
+    "app/models.py",
+    "app/schemas.py",
+    "app/security.py",
+    "app/cache.py",
+    "app/routes.py",
+    "app/main.py",
+    "requirements.txt",
+    "Dockerfile",
+    "k8s/namespace.yaml",
+    "k8s/configmap.yaml",
+    "k8s/secret.yaml",
+    "k8s/auth-deployment.yaml",
+    "k8s/auth-service.yaml",
+    "k8s/postgres.yaml",
+    "k8s/redis.yaml",
+    "k8s/kustomization.yaml"
+  ]
+}

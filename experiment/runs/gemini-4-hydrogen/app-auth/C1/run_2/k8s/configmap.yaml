@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: auth-service-config
+  labels:
+    app: auth-service
+data:
+  APP_NAME: "auth-service"
+  DEBUG: "false"
+  JWT_ALGORITHM: "HS256"
+  ACCESS_TOKEN_EXPIRE_MINUTES: "60"
+  POSTGRES_DB: "authdb"
+  POSTGRES_USER: "authuser"
+  REDIS_URL: "redis://redis:6379/0"

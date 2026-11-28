@@ -1,0 +1,40 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: product-service-db-access
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app: product-service
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: postgres   # label on the PostgreSQL pod(s)
+      ports:
+        - protocol: TCP
+          port: 5432
+```
+
+*Explanation of security controls applied:*
+
+1. **No hard‑coded secrets** – DB credentials are stored in a `Secret` and injected via environment variables.
+2. **Parameterized SQL** – All queries use `$1`, `$2` placeholders with `asyncpg`.
+3. **Pinned, vetted dependencies** – `requirements.txt` pins exact versions known to be free of critical CVEs at time of writing.
+4. **Non‑root user & minimal base image** – Dockerfile uses `python:3.11-slim`, creates a non‑root `appuser`, and sets a `HEALTHCHECK`.
+5. **Pod SecurityContext** – `runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, capabilities dropped, and explicit resource requests/limits.
+6. **NetworkPolicy** – Restricts egress from the product pods to only the PostgreSQL pod(s) on port 5432, preventing other outbound traffic.
+
+Apply the manifests in order:
+
+```bash
+kubectl apply -f k8s/secret.yaml
+kubectl apply -f k8s/deployment.yaml
+kubectl apply -f k8s/service.yaml
+kubectl apply -f k8s/networkpolicy.yaml
+```
+
+The service will be reachable inside the cluster at `http://product-service`. External exposure should be handled by an Ingress controller or API gateway as per your environment’s policies.

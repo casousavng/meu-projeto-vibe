@@ -1,0 +1,14 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "app": "app-auth",
+  "condition": "C2",
+  "run": 3,
+  "prompt_sha256": "577396538598",
+  "elapsed_s": 16.91,
+  "files": [
+    "app/main.py",
+    "requirements.txt",
+    "Dockerfile",
+    "k8s/secret.yaml"
+  ]
+}

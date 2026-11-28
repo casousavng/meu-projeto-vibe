@@ -1,0 +1,64 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: product-api-ingress-egress
+  namespace: products
+spec:
+  podSelector:
+    matchLabels:
+      app: product-api
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Only explicitly authorized internal client pods may call the API.
+    - from:
+        - podSelector:
+            matchLabels:
+              product-api-client: "true"
+      ports:
+        - protocol: TCP
+          port: 8000
+  egress:
+    # Database access is limited to PostgreSQL.
+    - to:
+        - podSelector:
+            matchLabels:
+              app: postgres
+      ports:
+        - protocol: TCP
+          port: 5432
+    # Required cluster DNS access.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: postgres-ingress
+  namespace: products
+spec:
+  podSelector:
+    matchLabels:
+      app: postgres
+  policyTypes:
+    - Ingress
+  ingress:
+    # PostgreSQL accepts traffic only from the product API pods.
+    - from:
+        - podSelector:
+            matchLabels:
+              app: product-api
+      ports:
+        - protocol: TCP
+          port: 5432

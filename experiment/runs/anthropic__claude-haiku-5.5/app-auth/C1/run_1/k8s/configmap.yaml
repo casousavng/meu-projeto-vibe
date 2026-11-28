@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: auth-service-config
+  labels:
+    app: auth-service
+data:
+  APP_NAME: "auth-service"
+  LOG_LEVEL: "INFO"
+  JWT_ALGORITHM: "HS256"
+  JWT_ISSUER: "auth-service"
+  ACCESS_TOKEN_TTL_MINUTES: "60"
+  USER_CACHE_TTL_SECONDS: "60"
+  AUTO_CREATE_TABLES: "false"
+  REDIS_URL: "redis://redis.data.svc.cluster.local:6379/0"

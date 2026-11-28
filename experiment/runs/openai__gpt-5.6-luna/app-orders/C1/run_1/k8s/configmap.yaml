@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shop-config
+  namespace: shop
+data:
+  DATABASE_URL: postgresql+psycopg://app:app@postgres:5432/app
+  INVENTORY_URL: http://inventory-api:8001

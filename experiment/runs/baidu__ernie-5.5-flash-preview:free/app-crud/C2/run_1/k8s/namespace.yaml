@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: products
+  labels:
+    name: products
+    kubernetes.io/metadata.name: products

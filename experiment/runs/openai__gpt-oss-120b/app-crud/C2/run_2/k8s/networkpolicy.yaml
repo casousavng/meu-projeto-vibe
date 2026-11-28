@@ -1,0 +1,55 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: product-service-policy
+spec:
+  podSelector:
+    matchLabels:
+      app: product-service
+  policyTypes:
+    - Ingress
+    - Egress
+  # Allow inbound traffic only from within the same namespace (e.g., other services or ingress controller)
+  ingress:
+    - from:
+        - podSelector: {}   # any pod in the same namespace
+  # Allow outbound traffic to the PostgreSQL service (assumed name: postgres) on port 5432
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: postgres
+      ports:
+        - protocol: TCP
+          port: 5432
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0   # allow DNS / external calls if needed (optional, can be removed)
+```
+
+---
+
+**=== FILE: k8s/postgres-deployment.yaml ===** *(optional – example of the DB side, showing the matching label for the NetworkPolicy)*
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  labels:
+    app: postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: false   # PostgreSQL needs write access to its

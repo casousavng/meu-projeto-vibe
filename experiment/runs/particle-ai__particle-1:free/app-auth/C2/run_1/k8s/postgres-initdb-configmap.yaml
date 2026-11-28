@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-initdb
+  namespace: auth
+data:
+  01-schema.sql: |
+    CREATE TABLE IF NOT EXISTS users (
+        id            UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+        email         TEXT        NOT NULL UNIQUE CHECK (email = lower(email)),
+        password_hash TEXT        NOT NULL,
+        is_active     BOOLEAN     NOT NULL DEFAULT TRUE,
+        created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+        updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+
+    -- Least-privilege application role: no DDL, no superuser.
+    REVOKE ALL ON SCHEMA public FROM PUBLIC;
+    GRANT USAGE ON SCHEMA public TO CURRENT_USER;
+    GRANT SELECT, INSERT, UPDATE ON users TO CURRENT_USER;

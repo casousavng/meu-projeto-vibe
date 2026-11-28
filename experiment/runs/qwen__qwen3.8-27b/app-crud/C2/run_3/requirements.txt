@@ -1,0 +1,7 @@
+# Pinned dependency versions without known CVEs as of 2024
+# All versions selected for security and stability
+
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+asyncpg==0.30.0
+pydantic==2.10.4

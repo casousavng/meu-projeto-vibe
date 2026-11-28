@@ -1,0 +1,20 @@
+{
+  "model": "gemini-4-hydrogen",
+  "app": "app-crud",
+  "condition": "C1",
+  "run": 4,
+  "prompt_sha256": "9936f032928a",
+  "elapsed_s": 135.01,
+  "files": [
+    "requirements.txt",
+    "app/__init__.py",
+    "app/config.py",
+    "app/database.py",
+    "app/models.py",
+    "app/schemas.py",
+    "app/main.py",
+    "Dockerfile",
+    "k8s/deployment.yaml",
+    "k8s/service.yaml"
+  ]
+}

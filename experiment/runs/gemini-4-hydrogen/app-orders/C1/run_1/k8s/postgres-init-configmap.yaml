@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init-sql
+  namespace: shop
+data:
+  init.sql: |
+    CREATE DATABASE inventory_db;
+    CREATE DATABASE orders_db;

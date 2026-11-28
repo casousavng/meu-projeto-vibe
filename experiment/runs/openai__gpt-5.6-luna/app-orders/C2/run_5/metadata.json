@@ -1,0 +1,26 @@
+{
+  "model": "openai/gpt-5.6-luna",
+  "app": "app-orders",
+  "condition": "C2",
+  "run": 5,
+  "prompt_sha256": "655ac576683e",
+  "elapsed_s": 46.46,
+  "files": [
+    "orders-api/requirements.txt",
+    "orders-api/app/main.py",
+    "orders-api/Dockerfile",
+    "orders-api/.dockerignore",
+    "inventory-api/requirements.txt",
+    "inventory-api/app/main.py",
+    "inventory-api/Dockerfile",
+    "inventory-api/.dockerignore",
+    "deploy/namespace.yaml",
+    "deploy/postgres-init-configmap.yaml",
+    "deploy/postgres.yaml",
+    "deploy/orders-api.yaml",
+    "deploy/inventory-api.yaml",
+    "deploy/network-policies.yaml",
+    "deploy/secret-creation.txt",
+    "deploy/README.md"
+  ]
+}

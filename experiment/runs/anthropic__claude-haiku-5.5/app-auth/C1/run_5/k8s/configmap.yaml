@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: auth-service-config
+  namespace: auth
+data:
+  APP_NAME: "auth-service"
+  SESSION_TTL_SECONDS: "3600"
+  USER_CACHE_TTL_SECONDS: "300"
+  BCRYPT_ROUNDS: "12"
+  DB_POOL_SIZE: "10"
+  DB_MAX_OVERFLOW: "10"
+  WEB_CONCURRENCY: "1"

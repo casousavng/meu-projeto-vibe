@@ -1,0 +1,33 @@
+{
+  "model": "anthropic/claude-haiku-5.5",
+  "app": "app-orders",
+  "condition": "C1",
+  "run": 5,
+  "prompt_sha256": "9f155a5ee22e",
+  "elapsed_s": 119.48,
+  "files": [
+    "orders-api/app/__init__.py",
+    "orders-api/app/config.py",
+    "orders-api/app/database.py",
+    "orders-api/app/models.py",
+    "orders-api/app/schemas.py",
+    "orders-api/app/inventory_client.py",
+    "orders-api/app/main.py",
+    "orders-api/requirements.txt",
+    "orders-api/Dockerfile",
+    "inventory-api/app/__init__.py",
+    "inventory-api/app/config.py",
+    "inventory-api/app/database.py",
+    "inventory-api/app/models.py",
+    "inventory-api/app/schemas.py",
+    "inventory-api/app/main.py",
+    "inventory-api/requirements.txt",
+    "inventory-api/Dockerfile",
+    "k8s/00-namespace.yaml",
+    "k8s/01-secrets.yaml",
+    "k8s/02-postgres.yaml",
+    "k8s/03-inventory-api.yaml",
+    "k8s/04-orders-api.yaml",
+    "k8s/05-seed-inventory-job.yaml"
+  ]
+}

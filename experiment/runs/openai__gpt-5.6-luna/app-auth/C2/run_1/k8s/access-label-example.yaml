@@ -1,0 +1,17 @@
+# Apply this label only to an authorized internal caller, gateway, or API pod.
+# This intentionally does not create a public ingress path.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: internal-gateway
+  labels:
+    name: internal-gateway
+---
+# Add this label to the authorized caller's Pod template:
+#
+# metadata:
+#   labels:
+#     access-auth-api: "true"
+#
+# If the caller is in another namespace, update the auth-api NetworkPolicy
+# with the exact namespace label and pod label used by that caller.

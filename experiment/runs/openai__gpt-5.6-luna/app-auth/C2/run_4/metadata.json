@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-5.6-luna",
+  "app": "app-auth",
+  "condition": "C2",
+  "run": 4,
+  "prompt_sha256": "577396538598",
+  "elapsed_s": 41.87,
+  "files": [
+    "app/main.py",
+    "requirements.txt",
+    "Dockerfile",
+    "k8s/namespace.yaml",
+    "k8s/serviceaccount.yaml",
+    "k8s/auth-api-deployment.yaml",
+    "k8s/postgres.yaml",
+    "k8s/redis.yaml",
+    "k8s/networkpolicy.yaml",
+    "k8s/secret-requirements.yaml",
+    ".dockerignore"
+  ]
+}

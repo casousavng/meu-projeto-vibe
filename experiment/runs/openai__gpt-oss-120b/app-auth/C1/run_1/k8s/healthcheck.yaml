@@ -1,0 +1,24 @@
+# Optional: a simple health endpoint can be added to the FastAPI app.
+# This manifest just shows how you could expose it via a ServiceMonitor (if using Prometheus Operator).
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: auth-service-monitor
+  labels:
+    release: prometheus
+spec:
+  selector:
+    matchLabels:
+      app: auth-service
+  endpoints:
+    - port: http
+      path: /healthz
+      interval: 30s
+```
+
+---
+
+**Explanation of the provided files**
+
+| File | Purpose |
+|------|---------

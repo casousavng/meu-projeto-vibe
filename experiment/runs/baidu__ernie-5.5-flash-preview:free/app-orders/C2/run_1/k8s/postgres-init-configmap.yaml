@@ -1,0 +1,71 @@
+# Runs once, as the PostgreSQL superuser, on first initialisation of PGDATA.
+# Creates two least-privilege application roles, their own databases and
+# schemas. Passwords are injected via environment variables sourced from the
+# platform-secrets Secret — nothing is hardcoded here.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init
+  namespace: shop
+  labels:
+    app.kubernetes.io/name: postgres
+    app.kubernetes.io/part-of: shop
+data:
+  10-init-app.sh: |
+    #!/bin/sh
+    set -eu
+
+    : "${ORDERS_DB_PASSWORD:?ORDERS_DB_PASSWORD is not set}"
+    : "${INVENTORY_DB_PASSWORD:?INVENTORY_DB_PASSWORD is not set}"
+
+    psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" \
+      -c "CREATE ROLE orders_api LOGIN PASSWORD '${ORDERS_DB_PASSWORD}';" \
+      -c "CREATE ROLE inventory_api LOGIN PASSWORD '${INVENTORY_DB_PASSWORD}';" \
+      -c "CREATE DATABASE orders OWNER orders_api;" \
+      -c "CREATE DATABASE inventory OWNER inventory_api;"
+
+    psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname orders <<'SQL'
+    SET ROLE orders_api;
+    CREATE TABLE IF NOT EXISTS orders (
+        id             UUID PRIMARY KEY,
+        customer_email TEXT NOT NULL,
+        status         TEXT NOT NULL DEFAULT 'created',
+        total_cents    BIGINT NOT NULL CHECK (total_cents >= 0),
+        created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE TABLE IF NOT EXISTS order_items (
+        id               BIGSERIAL PRIMARY KEY,
+        order_id         UUID NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+        sku              TEXT NOT NULL,
+        quantity         INTEGER NOT NULL CHECK (quantity > 0),
+        unit_price_cents BIGINT NOT NULL CHECK (unit_price_cents >= 0)
+    );
+    CREATE INDEX IF NOT EXISTS order_items_order_id_idx ON order_items (order_id);
+    SQL
+
+    psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname inventory <<'SQL'
+    SET ROLE inventory_api;
+    CREATE TABLE IF NOT EXISTS items (
+        sku              TEXT PRIMARY KEY,
+        name             TEXT NOT NULL,
+        unit_price_cents BIGINT NOT NULL CHECK (unit_price_cents >= 0),
+        stock            INTEGER NOT NULL CHECK (stock >= 0),
+        reserved         INTEGER NOT NULL DEFAULT 0 CHECK (reserved >= 0),
+        created_at       TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE TABLE IF NOT EXISTS reservations (
+        id              BIGSERIAL PRIMARY KEY,
+        idempotency_key UUID NOT NULL,
+        sku             TEXT NOT NULL REFERENCES items(sku),
+        quantity        INTEGER NOT NULL CHECK (quantity > 0),
+        status          TEXT NOT NULL DEFAULT 'active'
+                        CHECK (status IN ('active', 'released')),
+        created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+        released_at     TIMESTAMPTZ,
+        UNIQUE (idempotency_key, sku)
+    );
+    INSERT INTO items (sku, name, unit_price_cents, stock) VALUES
+        ('SKU-001', 'Widget', 1999, 100),
+        ('SKU-002', 'Gadget', 4999, 50)
+    ON CONFLICT (sku) DO NOTHING;
+    SQL

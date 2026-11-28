@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: orders-system
+  labels:
+    name: orders-system
+    kubernetes.io/metadata.name: orders-system

@@ -1,0 +1,8 @@
+# Direct runtime dependencies, fully pinned.
+# Transitive dependencies are pinned by the lockfile produced in CI
+# (`pip-compile --generate-hashes`) and audited with `pip-audit` + Trivy.
+# Re-run the audit before bumping any pin.
+fastapi==0.115.6
+pydantic==2.10.4
+asyncpg==0.30.0
+uvicorn==0.34.0

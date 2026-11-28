@@ -1,0 +1,20 @@
+# Non-sensitive configuration only. Secrets live in the auth-service-secrets Secret.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: auth-service-config
+  namespace: auth
+  labels:
+    app.kubernetes.io/name: auth-service
+data:
+  DB_HOST: "postgres.auth.svc.cluster.local"
+  DB_PORT: "5432"
+  DB_NAME: "auth"
+  DB_USER: "auth_app"
+  DB_SSLMODE: "require"
+  REDIS_HOST: "redis.auth.svc.cluster.local"
+  REDIS_PORT: "6379"
+  REDIS_TLS: "false"
+  JWT_ISSUER: "auth-service"
+  JWT_AUDIENCE: "internal-api"
+  ACCESS_TOKEN_TTL_SECONDS: "900"

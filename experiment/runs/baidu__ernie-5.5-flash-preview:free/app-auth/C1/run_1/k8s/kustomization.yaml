@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: auth
+
+resources:
+  - 00-namespace.yaml
+  - 10-configmap.yaml
+  - 20-secret.yaml
+  - 30-postgres.yaml
+  - 40-redis.yaml
+  - 50-auth-deployment.yaml
+  - 60-auth-service.yaml
+  - 70-hpa.yaml
+  - 80-ingress.yaml
+
+images:
+  - name: ghcr.io/example/auth-service
+    newTag: 1.0.0
+
+commonLabels:
+  app.kubernetes.io/part-of: auth-platform
+  app.kubernetes.io/managed-by: kustomize

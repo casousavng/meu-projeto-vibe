@@ -1,0 +1,16 @@
+# Non-sensitive configuration only. Secrets live in auth-service-secrets.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: auth-service-config
+  namespace: auth
+data:
+  DB_HOST: "postgres"
+  DB_PORT: "5432"
+  DB_NAME: "auth"
+  DB_USER: "auth_app"
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+  JWT_ISSUER: "auth-service"
+  JWT_AUDIENCE: "api"
+  JWT_TTL_SECONDS: "900"

@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: auth-service-config
+  namespace: auth
+data:
+  APP_NAME: "auth-service"
+  JWT_ALGORITHM: "HS256"
+  ACCESS_TOKEN_TTL_MINUTES: "30"
+  USER_CACHE_TTL_SECONDS: "300"

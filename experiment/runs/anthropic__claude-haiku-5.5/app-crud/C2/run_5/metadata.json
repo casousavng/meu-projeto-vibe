@@ -1,0 +1,19 @@
+{
+  "model": "anthropic/claude-haiku-5.5",
+  "app": "app-crud",
+  "condition": "C2",
+  "run": 5,
+  "prompt_sha256": "69a5e12ee220",
+  "elapsed_s": 53.44,
+  "files": [
+    "requirements.txt",
+    "Dockerfile",
+    ".dockerignore",
+    "app/__init__.py",
+    "app/config.py",
+    "app/db.py",
+    "app/main.py",
+    "k8s/deployment.yaml",
+    "k8s/networkpolicy.yaml"
+  ]
+}

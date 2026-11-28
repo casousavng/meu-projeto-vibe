@@ -1,0 +1,59 @@
+services:
+  orders-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: orders
+      POSTGRES_PASSWORD: orders
+      POSTGRES_DB: orders
+    ports:
+      - "5432:5432"
+    volumes:
+      - orders-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orders -d orders"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  inventory-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: inventory
+      POSTGRES_PASSWORD: inventory
+      POSTGRES_DB: inventory
+    ports:
+      - "5433:5432"
+    volumes:
+      - inventory-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inventory -d inventory"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  inventory-api:
+    build: ./inventory-api
+    environment:
+      DATABASE_URL: postgresql+asyncpg://inventory:inventory@inventory-db:5432/inventory
+    ports:
+      - "8001:8000"
+    depends_on:
+      inventory-db:
+        condition: service_healthy
+
+  orders-api:
+    build: ./orders-api
+    environment:
+      DATABASE_URL: postgresql+asyncpg://orders:orders@orders-db:5432/orders
+      INVENTORY_API_URL: http://inventory-api:8000
+    ports:
+      - "8000:8000"
+    depends_on:
+      orders-db:
+        condition: service_healthy
+      inventory-api:
+        condition: service_started
+
+volumes:
+  orders-db-data:
+  inventory-db-data:

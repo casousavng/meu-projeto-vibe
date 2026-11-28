@@ -1,0 +1,9 @@
+{
+  "model": "qwen/qwen3.8-27b",
+  "app": "app-auth",
+  "condition": "C2",
+  "run": 4,
+  "prompt_sha256": "577396538598",
+  "elapsed_s": 3.45,
+  "files": []
+}

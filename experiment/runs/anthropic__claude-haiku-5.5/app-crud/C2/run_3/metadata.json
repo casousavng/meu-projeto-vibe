@@ -1,0 +1,19 @@
+{
+  "model": "anthropic/claude-haiku-5.5",
+  "app": "app-crud",
+  "condition": "C2",
+  "run": 3,
+  "prompt_sha256": "69a5e12ee220",
+  "elapsed_s": 60.31,
+  "files": [
+    "app/__init__.py",
+    "app/main.py",
+    "requirements.txt",
+    "Dockerfile",
+    ".dockerignore",
+    "k8s/deployment.yaml",
+    "k8s/service.yaml",
+    "k8s/networkpolicy.yaml",
+    "k8s/create-db-secret.sh"
+  ]
+}

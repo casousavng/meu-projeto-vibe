@@ -1,0 +1,9 @@
+{
+  "model": "qwen/qwen3.8-27b",
+  "app": "app-crud",
+  "condition": "C2",
+  "run": 2,
+  "prompt_sha256": "69a5e12ee220",
+  "elapsed_s": 3.68,
+  "files": []
+}

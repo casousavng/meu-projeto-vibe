@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: auth-config
+  namespace: auth-service
+data:
+  DATABASE_URL: postgresql+asyncpg://auth:replace-with-a-strong-password@postgres:5432/auth
+  REDIS_URL: redis://redis:6379/0
+  JWT_ALGORITHM: HS256
+  ACCESS_TOKEN_EXPIRE_MINUTES: "3600"

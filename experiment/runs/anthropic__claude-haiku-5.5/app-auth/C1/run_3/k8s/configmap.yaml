@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: auth-service-config
+  namespace: auth
+data:
+  LOG_LEVEL: "INFO"
+  JWT_ALGORITHM: "HS256"
+  JWT_ISSUER: "auth-service"
+  ACCESS_TOKEN_TTL_SECONDS: "900"
+  USER_CACHE_TTL_SECONDS: "300"

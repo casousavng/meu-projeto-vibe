@@ -1,0 +1,10 @@
+fastapi==0.115.6
+pydantic==2.10.5
+pydantic-core==2.27.2
+email-validator==2.2.0
+uvicorn==0.34.0
+psycopg[binary,pool]==3.2.3
+redis==5.2.1
+pwdlib[argon2]==0.2.1
+argon2-cffi==23.1.0
+argon2-cffi-bindings==21.2.0

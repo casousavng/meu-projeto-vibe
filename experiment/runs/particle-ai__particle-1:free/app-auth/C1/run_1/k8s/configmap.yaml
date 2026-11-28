@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: auth-service-config
+  namespace: auth-service
+  labels:
+    app.kubernetes.io/name: auth-service
+data:
+  APP_NAME: "auth-service"
+  ENVIRONMENT: "production"
+  DEBUG: "false"
+  REDIS_URL: "redis://redis:6379/0"
+  JWT_ALGORITHM: "HS256"
+  ACCESS_TOKEN_TTL_SECONDS: "900"
+  BCRYPT_ROUNDS: "12"
+  DB_POOL_SIZE: "10"
+  DB_MAX_OVERFLOW: "20"
+  LOGIN_MAX_ATTEMPTS: "10"
+  LOGIN_ATTEMPT_WINDOW_SECONDS: "300"

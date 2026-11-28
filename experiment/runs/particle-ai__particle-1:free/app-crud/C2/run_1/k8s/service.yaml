@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: products-api
+  namespace: products
+  labels:
+    app.kubernetes.io/name: products-api
+    app.kubernetes.io/part-of: products
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: products-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP

@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orders-api-config
+  namespace: shop
+data:
+  SERVICE_NAME: orders-api
+  LOG_LEVEL: INFO
+  INVENTORY_API_URL: http://inventory-api.shop.svc.cluster.local:80
+  INVENTORY_API_TIMEOUT: "5.0"
+  INVENTORY_API_RETRIES: "3"
