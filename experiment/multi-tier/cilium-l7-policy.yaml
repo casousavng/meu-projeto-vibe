@@ -2,14 +2,14 @@ apiVersion: "cilium.io/v2"
 kind: CiliumNetworkPolicy
 metadata:
   name: orders-api-l7-guard
-  namespace: multitier-sec
+  namespace: multi-tier
 spec:
   endpointSelector:
     matchLabels:
       app: orders-api
   ingress:
-    - fromEndpoints:
-        - {}
+    - fromEntities:
+        - all
       toPorts:
         - ports:
             - port: "8000"
@@ -17,13 +17,7 @@ spec:
           rules:
             http:
               - method: "GET"
-                path: "/health"
-              - method: "POST"
-                path: "/orders"
-                headers:
-                  - "Content-Type: application/json"
-              - method: "GET"
-                path: "/orders/[0-9]+"
+                path: "^/orders/[0-9]+$"
   egress:
     - toEndpoints:
         - matchLabels:
@@ -35,12 +29,51 @@ spec:
           rules:
             http:
               - method: "GET"
-                path: "/inventory/[0-9]+"
-              - method: "POST"
-                path: "/inventory/reserve"
+                path: "^/stock/[0-9]+$"
+---
+apiVersion: "cilium.io/v2"
+kind: CiliumNetworkPolicy
+metadata:
+  name: inventory-api-l7-guard
+  namespace: multi-tier
+spec:
+  endpointSelector:
+    matchLabels:
+      app: inventory-api
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: orders-api
+      toPorts:
+        - ports:
+            - port: "8001"
+              protocol: TCP
+          rules:
+            http:
+              - method: "GET"
+                path: "^/stock/[0-9]+$"
+  egress:
     - toEndpoints:
         - matchLabels:
             app: postgres-db
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+---
+apiVersion: "cilium.io/v2"
+kind: CiliumNetworkPolicy
+metadata:
+  name: postgres-db-l34-guard
+  namespace: multi-tier
+spec:
+  endpointSelector:
+    matchLabels:
+      app: postgres-db
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: inventory-api
       toPorts:
         - ports:
             - port: "5432"
