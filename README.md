@@ -1,30 +1,42 @@
-# Exploratory Risk Assessment of AI-Generated DevSecOps Artifacts on Kubernetes Edge
+# Empirical Risk Assessment of AI-Generated DevSecOps Artifacts Across Cloud-Native Layers and Kubernetes Edge
 
-Workspace organizado para revisão e submissão na revista **Information and Software Technology** (Elsevier, formato `elsarticle`, limite 15.000 palavras).
+Replication package and Elsevier (`elsarticle`) manuscript prepared for **Information and Software Technology** (single-anonymized review).
 
-## Estrutura
+**Authors:**
+- Carlos Sousa (ISPGaya) — ORCID [0009-0009-9044-0555](https://orcid.org/0009-0009-9044-0555)
+- Fernando Almeida (ISPGaya / INESC TEC) — ORCID [0000-0002-6758-4843](https://orcid.org/0000-0002-6758-4843)
 
-- `paper/` — Manuscrito Elsevier (`elsarticle`):
-  - `article.tex` — Manuscrito principal (com frontmatter, CRediT, Data availability e BibTeX)
-  - `references.bib` — Base bibliográfica BibTeX (38 entradas)
-  - `highlights.txt` — 5 *highlights* de submissão ($\le 85$ caracteres cada)
-  - `supplementary.tex` — Material suplementar (manifestos, NetworkPolicy e comandos)
-  - `figures/` — Diagramas (`networkpolicy-architecture_en.png`)
-  - `Makefile` — Compilação LaTeX + BibTeX (`make`, `make release`, `make clean`)
-- `experiment/` — Protocolo expandido para revisão IST:
-  - `PROTOCOL.md` — Desenho multi-LLM, multi-app, $N \ge 5$ gerações, $N = 30$ benchmarks
-  - `scripts/scan_artifacts.sh` — Análise estática multi-ferramenta (`Trivy` + `Semgrep` + `Checkov`)
-  - `scripts/benchmark_edge.sh` — Benchmark repetido ($N=30$) no Raspberry Pi 400
-  - `scripts/analyze_stats.py` — Estatística descritiva, Mann-Whitney U / Wilcoxon e Cliff's delta
-- `meu-projeto-vibe/` — Baseline v1 da experiência (FastAPI + PostgreSQL + K8s)
-- `releases/` — PDFs compilados de referência (`manuscript_baseline.pdf`)
-- `references/` — PDFs da literatura de suporte
-- `docs/` — Guias de replicação do laboratório e notas de revisão
+## Repository Structure
 
-## Compilação LaTeX
+- `paper/` — Elsevier LaTeX manuscript (`elsarticle`):
+  - `article.tex` — Main manuscript (frontmatter, ORCIDs, CRediT, Competing Interest, Funding, GenAI declaration, Data availability, BibTeX)
+  - `references.bib` — Verified BibTeX bibliography (38 entries)
+  - `highlights.txt` — 5 submission highlights ($\le 85$ characters each)
+  - `supplementary.tex` — Supplementary manifests, `NetworkPolicy`, and validation commands
+  - `figures/` — `networkpolicy-architecture_en.png`, `multi_llm_sod.png`, `edge_latency_overhead.png`
+  - `Makefile` — Build targets (`make`, `make release`, `make clean`; supports `tectonic`, `latexmk`, or `pdflatex`)
+- `experiment/` — Multi-LLM static matrix & Raspberry Pi 400 edge benchmarks:
+  - `specs/apps.json` — Verbatim C1/C2 prompt templates and 3 application specs (`app-crud`, `app-auth`, `app-orders`)
+  - `runs/` — 216 generation attempts (204 valid runs) across 9 LLMs with Trivy `v0.76.2` and Semgrep `v1.187.0` JSON reports
+  - `results/multi_llm_findings.csv` — Aggregated per-run static findings
+  - `results/edge_benchmark.csv` & `results/multitier_benchmark.csv` — Sequential A/B runtime benchmarks ($N=30$ runs/condition)
+  - `results/edge_benchmark_interleaved.csv` & `results/multitier_benchmark_interleaved.csv` — Warmed-up randomized interleaved runtime benchmarks ($N=30$ pairs/topology) with `/proc/stat`, `/proc/meminfo`, and `vcgencmd` telemetry
+  - `results/cilium_feasibility_rpi400.txt` — Empirical Cilium `v1.20.3` / Envoy `v1.38.6` eBPF L7 diagnostic on stock `CONFIG_ARM64_VA_BITS=39` Raspberry Pi kernel
+  - `multi-tier/` — Controlled three-tier reference topology (`orders-api` $\to$ `inventory-api` $\to$ `postgres-db`) and `cilium-l7-policy.yaml`
+  - `scripts/` — `generate_matrix.py`, `scan_artifacts.sh`, `aggregate_scans.py`, `analyze_stats.py`, `analyze_stats_extended.py`, `benchmark_edge.sh`, `benchmark_edge_interleaved.py`, `benchmark_cilium_l7.sh`, `plot_figures.py`
+- `meu-projeto-vibe/` — Baseline GitHub Copilot prototype (FastAPI + PostgreSQL + Kubernetes manifests)
+- `releases/` — Compiled `article.pdf` and `supplementary.pdf`
+- `CITATION.cff` & `.zenodo.json` — Citation and 1-click Zenodo archival metadata
 
-- **Overleaf:** Carregar `paper/` mantendo `figures/` e `references.bib`.
-- **Local (macOS):** Instalar MacTeX ou BasicTeX (`brew install --cask basictex`) e executar:
-  ```bash
-  cd paper && make release
-  ```
+## Build & Reproduction
+
+```bash
+# Recompute unified unrounded statistics
+python3 experiment/scripts/analyze_stats_extended.py
+
+# Regenerate figures
+uv run --with matplotlib python3 experiment/scripts/plot_figures.py
+
+# Compile manuscript & sync releases/
+cd paper && make release
+```

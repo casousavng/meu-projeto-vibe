@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+title: "Empirical Risk Assessment of AI-Generated DevSecOps Artifacts Across Cloud-Native Layers and Kubernetes Edge"
+message: "If you use this replication package or dataset, please cite it as below."
+type: software
+authors:
+  - family-names: Sousa
+    given-names: Carlos
+    email: ispg2022105675@ispgaya.pt
+    affiliation: "ISPGaya – Instituto Superior Politécnico Gaya, Vila Nova de Gaia, Portugal"
+    orcid: "https://orcid.org/0009-0009-9044-0555"
+  - family-names: Almeida
+    given-names: Fernando
+    email: falmeida@ispgaya.pt
+    affiliation: "ISPGaya – Instituto Superior Politécnico Gaya; INESC TEC, Porto, Portugal"
+    orcid: "https://orcid.org/0000-0002-6758-4843"
+repository-code: "https://github.com/casousavng/meu-projeto-vibe"
+keywords:
+  - AI-assisted software development
+  - DevSecOps
+  - Kubernetes
+  - NetworkPolicy
+  - microsegmentation
+  - edge computing
+  - eBPF
+  - Cilium
+version: "2.0.0"
+date-released: "2026-12-04"

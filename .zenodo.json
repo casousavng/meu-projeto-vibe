@@ -1,0 +1,28 @@
+{
+  "title": "Replication Package: Empirical Risk Assessment of AI-Generated DevSecOps Artifacts Across Cloud-Native Layers and Kubernetes Edge",
+  "description": "Baseline GitHub Copilot artifacts, 216 multi-LLM generation attempts (204 valid runs across 9 LLMs and 3 microservice architectures), Trivy/Semgrep JSON scan outputs, sequential and warmed-up randomized interleaved Raspberry Pi 400 k3d/k3s runtime benchmark CSVs (240,000 total HTTP requests), Cilium v1.20.3 eBPF L7 feasibility diagnostic log, statistical scripts, and LaTeX manuscript sources.",
+  "upload_type": "dataset",
+  "access_right": "open",
+  "creators": [
+    {
+      "name": "Sousa, Carlos",
+      "affiliation": "ISPGaya – Instituto Superior Politécnico Gaya, Vila Nova de Gaia, Portugal",
+      "orcid": "0009-0009-9044-0555"
+    },
+    {
+      "name": "Almeida, Fernando",
+      "affiliation": "ISPGaya – Instituto Superior Politécnico Gaya; INESC TEC, Porto, Portugal",
+      "orcid": "0000-0002-6758-4843"
+    }
+  ],
+  "keywords": [
+    "AI-assisted software development",
+    "DevSecOps",
+    "Kubernetes",
+    "NetworkPolicy",
+    "microsegmentation",
+    "edge computing",
+    "eBPF",
+    "Cilium"
+  ]
+}

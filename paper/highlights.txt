@@ -1,5 +1,5 @@
-- Evaluates AI-generated DevSecOps artifacts across 112 valid runs (6 LLMs x 3 apps).
-- Security prompts cut defect density by 66.1% (p=8.96e-9, Cliff d=-0.633).
-- Prompt effectiveness varies by LLM; complex prompts triggered tool-call failures.
-- Kubernetes NetworkPolicy blocks DB lateral access while keeping API traffic.
-- Edge NetworkPolicy adds only ~1% latency overhead across 30 repeated runs.
+- Evaluated 216 multi-LLM runs across 9 models, 3 apps, and 2 static scanners.
+- Secure prompting cut findings by 41.8% and density by 63.8% (p = 1.26e-14).
+- Exposed CVE pinning regressions (claude-haiku-5.5) and tool-call collapses.
+- Interleaved RPi 400 tests (N=30 pairs) showed <0.3% L3/L4 latency overhead.
+- Stock 39-bit VA RPi kernel blocked Cilium Envoy L7 via TCMalloc mmap abort.

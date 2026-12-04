@@ -1,0 +1,54 @@
+# Empirical Feasibility Log — Cilium eBPF L7 on Raspberry Pi 400 (k3d/k3s)
+Date: 2026-12-04 UTC
+Host: Raspberry Pi 400 Rev 1.0 (3,845 MiB RAM, Swap: 0 MiB)
+OS: DietPi — Debian GNU/Linux 13 (trixie)
+Kernel: Linux 6.18.50+rpt-rpi-v8 #1 SMP PREEMPT Debian 1:6.18.50-1+rpt1 (2026-09-11) aarch64
+Kernel Flags:
+  CONFIG_BPF=y
+  CONFIG_BPF_SYSCALL=y
+  CONFIG_BPF_JIT=y
+  CONFIG_CGROUP_BPF=y
+  CONFIG_NET_CLS_BPF=y
+  CONFIG_NET_SCH_INGRESS=m
+  CONFIG_ARM64_VA_BITS=39 (CONFIG_ARM64_VA_BITS_39=y; 48/52-bit disabled)
+  PAGESIZE=4096
+  CONFIG_BPF_LSM not set (systemd: "BPF LSM hook not enabled in the kernel")
+Toolchain:
+  Docker 29.10.1 (build c48360f)
+  k3d v5.9.0
+  k3s v1.35.5-k3s1 (rancher/k3s:v1.35.5-k3s1)
+  kubectl v1.37.3
+  cilium-cli v0.20.3 (go1.27.3, linux/arm64)
+  Cilium image: quay.io/cilium/cilium:v1.20.3
+  Cilium Envoy image: quay.io/cilium/cilium-envoy:v1.38.6
+  Cilium Operator image: quay.io/cilium/operator-generic:v1.20.3
+
+Memory Progression (Host free -m used / available, Coolify stopped):
+  Idle host (no k3d)                              :  261 MiB used / 3,584 MiB avail
+  k3d bare (no CNI, no Traefik)                   :  622 MiB used / 3,223 MiB avail (+361 MiB)
+  k3d + Flannel + kube-router v2.6.3-k3s1 + 5 app pods (boot): 889 MiB used / 2,956 MiB avail (+267 MiB)
+  k3d + Flannel + kube-router + 5 app pods (loaded): 1,044 MiB used / 2,801 MiB avail
+  k3d + Cilium v1.20.3 L3/L4-only (0 app pods, no Traefik, no Envoy, no Hubble):
+                                                    1,033 MiB used / 2,812 MiB avail (+411 MiB over bare k3s)
+    Container k3d-cilium-test-server-0            : 851.1 MiB / 121.21% CPU
+    Process RSS: k3s=574 MiB, cilium-agent=171 MiB, cilium-operator=116 MiB,
+                 cilium-health-responder=5 MiB, 3x stalled cilium-cni=46 MiB (total Cilium RSS=338 MiB)
+
+Observed Empirical Barriers:
+1. L7 Envoy hard crash (CrashLoopBackOff, 4 restarts in 4m26s):
+   external/tcmalloc/tcmalloc/internal/system_allocator.h:585:
+   MmapAligned() failed - unable to allocate with tag (hint=0x6f7880000000, size=1073741824, alignment=1073741824)
+   "TCMalloc assumes a 48-bit virtual address space size; rebuild with TCMALLOC_ADDRESS_BITS"
+   arena.cc:59: CHECK in Alloc: FATAL ERROR: Out of memory trying to allocate internal tcmalloc data
+   (Occurred despite 3,119 MiB available host RAM.)
+2. k3d auto-detected kubeProxyReplacement injected host-mapped https://0.0.0.0:45719
+   instead of container-internal 10.0.2.2:6443 (dial tcp 0.0.0.0:45719: connection refused).
+3. After disabling Envoy (envoy.enabled=false, l7Proxy=false) and setting k8sServiceHost=10.0.2.2:6443:
+   cilium-agent (1/1) and cilium-operator (1/1) reached Running, but:
+   - cilium-health-ep timed out (Get http://10.42.0.175:4240/hello: context deadline exceeded)
+   - coredns, local-path-provisioner, metrics-server remained in ContainerCreating:
+     plugin type="cilium-cni" failed (add): unable to create endpoint: Cilium API client timeout exceeded
+4. Kernel lacks CONFIG_BPF_LSM (blocking eBPF LSM hook enforcement).
+
+Cleanup: Temporary cluster `cilium-test` deleted; kubeconfig restored to `k3d-devsecops-edge`;
+all 6 original Coolify containers restarted and verified healthy.

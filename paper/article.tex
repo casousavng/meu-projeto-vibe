@@ -2,6 +2,8 @@
 
 \usepackage{amsmath,amsfonts}
 \usepackage{array}
+\usepackage{tabularx}
+\usepackage{seqsplit}
 \usepackage[caption=false,font=normalsize,labelfont=sf,textfont=sf]{subfig}
 \usepackage{textcomp}
 \usepackage{stfloats}
@@ -12,10 +14,16 @@
 \usepackage{listings}
 \usepackage{xcolor}
 \usepackage{lineno}
-\usepackage{hyperref}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
 \emergencystretch 3em
 \hyphenation{net-work-pol-i-cy micro-seg-men-ta-tion}
+\urlstyle{same}
 
 \lstset{
   basicstyle=\ttfamily\scriptsize,
@@ -24,14 +32,14 @@
   frame=single,
   rulecolor=\color{black},
   framerule=0.4pt,
-  framesep=0pt,
+  framesep=2pt,
   showstringspaces=false,
   numbers=none,
   columns=fullflexible,
-  xleftmargin=1em,
-  framexleftmargin=0.5em,
-  aboveskip=8pt,
-  belowskip=4pt,
+  xleftmargin=0.6em,
+  framexleftmargin=0.4em,
+  aboveskip=7pt,
+  belowskip=5pt,
   captionpos=b
 }
 
@@ -45,7 +53,7 @@
 
 \author[inst1]{Carlos Sousa\corref{cor1}}
 \ead{ispg2022105675@ispgaya.pt}
-\cortext[cor1]{Corresponding author. ORCID: 0009-0009-9044-0555}
+\cortext[cor1]{Corresponding author.\\ORCID: \mbox{0009-0009-9044-0555} (C.~Sousa); \mbox{0000-0002-6758-4843} (F.~Almeida).}
 
 \author[inst1,inst2]{Fernando Almeida}
 \ead{falmeida@ispgaya.pt}
@@ -59,19 +67,19 @@
             country={Portugal}}
 
 \begin{abstract}
-\textbf{Context:} Generative AI-assisted development accelerates cloud-native delivery, but it can introduce security flaws across source code, dependencies, containers, and Kubernetes manifests.
-\textbf{Objective:} This study evaluates how security-guided prompting, multi-tool static analysis, and compensatory L3/L4 \textit{NetworkPolicies} mitigate risks in AI-generated DevSecOps artifacts on resource-constrained Kubernetes edge nodes.
-\textbf{Method:} We combined a controlled GitHub Copilot baseline with an extended 216-attempt (204 valid runs) multi-LLM evaluation across nine commercial and open-weights models and three microservice architectures, scanned with \texttt{Trivy} and \texttt{Semgrep}. At runtime, we deployed both single-tier and three-tier topologies on a Raspberry Pi 400 k3d/k3s cluster, evaluating L3/L4 lateral containment, L7 SQL-injection boundaries, and operational overhead across $N=30$ repeated runs per condition.
-\textbf{Results:} Security-guided prompting reduced overall occurrence density from $40.33$ to $14.59$ occurrences/kLoC ($-63.8\%$, $p = 1.25\times 10^{-14}$, Cliff's $\delta = -0.625$) and weighted risk from $71.01$ to $25.92$ ($p = 1.03\times 10^{-14}$), while exposing partial-hardening regressions (\texttt{claude-haiku-5.5}) and tool-call hallucinations (\texttt{qwen3.8-27b}). Corrective \textit{NetworkPolicies} blocked unauthorized L3/L4 lateral access (1/1 single-tier; 2/2 multi-tier) with $+1.05$--$1.06\%$ average latency overhead ($p < 3\times 10^{-5}$), though authorized-path L7 SQL injection remained possible.
-\textbf{Conclusion:} Secure prompting, automated multi-tool static validation, and runtime microsegmentation act as complementary defense-in-depth layers in AI-assisted DevSecOps.
+\textbf{Context:} Generative AI accelerates cloud-native delivery yet introduces security debt across code, dependencies, containers, and Kubernetes manifests.
+\textbf{Objective:} We evaluate secure prompting, static analysis, and runtime microsegmentation for AI-generated DevSecOps stacks on edge Kubernetes.
+\textbf{Method:} A Copilot baseline and 216 multi-LLM attempts (204 valid; 9 models, 3 apps) are audited via Trivy, Semgrep, and syntax checks. On a Raspberry Pi 400 k3d/k3s cluster, we test L3/L4 isolation, L7 SQL injection, sequential vs.\ interleaved overhead ($N=30$/condition; 240,000 requests), and Cilium eBPF L7 feasibility.
+\textbf{Results:} Secure prompting cut findings by $41.8\%$ ($13.64\to 7.94$, $p=1.15\times 10^{-5}$), density by $63.8\%$ ($40.33\to 14.59$/kLoC, $p=1.26\times 10^{-14}$, $\delta=-0.625$), and weighted risk by $63.5\%$ ($p=1.02\times 10^{-14}$). IaC fell $-79.8\%$, while pinned CVEs rose $+110.8\%$ (\texttt{claude-haiku-5.5} regressed) and \texttt{qwen3.8-27b} failed 12/15 runs. \texttt{NetworkPolicy} blocked lateral L3/L4 access (1/1; 2/2) with negligible interleaved latency ($-0.25\%$/$-0.20\%$, $p\ge 0.315$; upper 95\% CI $\le +0.26\%$ vs.\ $+1.05$--$1.06\%$ sequential drift), while L7 SQLi succeeded and Cilium Envoy crashed under the stock 39-bit VA kernel.
+\textbf{Conclusion:} Combining prompting, static/syntax gates, and L3/L4 policies provides defense in depth.
 \end{abstract}
 
 \begin{highlights}
-\item Evaluated 216 multi-LLM runs across 9 models, 3 microservice architectures, and 2 scanners.
-\item Security-guided prompting cut occurrence density by 63.8\% ($p = 1.25\times 10^{-14}$).
-\item Exposed partial-hardening regressions (\texttt{claude-haiku-5.5}) and tool-call collapses.
-\item Sensitivity analysis across 5 weighting schemes confirmed robust rankings ($\rho \ge 0.984$).
-\item L3/L4 NetworkPolicies blocked lateral access on Raspberry Pi 400 with $\approx 1\%$ latency cost.
+\item Evaluated 216 multi-LLM runs across 9 models, 3 apps, and 2 static scanners.
+\item Secure prompting cut findings by 41.8\% and density by 63.8\% ($p = 1.26\times 10^{-14}$).
+\item Exposed CVE pinning regressions (\texttt{claude-haiku-5.5}) and tool-call collapses.
+\item Interleaved RPi 400 tests ($N=30$ pairs) showed $<0.3\%$ L3/L4 latency overhead.
+\item Stock 39-bit VA RPi kernel blocked Cilium Envoy L7 via TCMalloc mmap abort.
 \end{highlights}
 
 \begin{keyword}
@@ -84,26 +92,23 @@ AI-assisted software development \sep DevSecOps \sep Kubernetes \sep NetworkPoli
 \section{Introduction}
 % =====================================================================
 
-The adoption of development assistance tools based on large language models (LLMs) has changed the way applications and infrastructure are designed. Empirical studies on GitHub Copilot show that these tools can generate useful suggestions for programming tasks, but with variability in the quality and suitability of the proposed solutions \cite{nguyen2022}. Instead of manually writing all components, the programmer now orchestrates high-level intentions and accepts probabilistic suggestions for code and software components. This shift redirects part of the development effort toward review, validation, and integration activities \cite{vaithilingam2022}. In DevSecOps workflows, this logic can extend to dependencies, Dockerfiles, Kubernetes manifests, and automation files. This practice, often referred to in recent industry discussions and emerging literature as \textit{vibe coding}, promises productivity gains \cite{meske2025vibe}, but shifts part of the critical effort toward validating and containing artifacts whose security is not guaranteed at the source \cite{pearce2025}.
+The adoption of development assistants based on large language models (LLMs) has reshaped how applications and infrastructure are designed. Empirical studies on GitHub Copilot show that LLMs generate useful code suggestions, yet with substantial variability in quality and security suitability \cite{nguyen2022}. Instead of manually authoring every component, developers orchestrate high-level intent and evaluate probabilistic suggestions, shifting effort toward review, validation, and integration \cite{vaithilingam2022}. In DevSecOps workflows, this automation extends beyond source code to dependency manifests, Dockerfiles, Kubernetes YAML, and CI/CD pipelines. Referred to in emerging literature as \textit{vibe coding}, low-supervision AI generation promises rapid prototyping \cite{meske2025vibe}, but shifts critical effort toward validating and containing artifacts whose security is not guaranteed at the source \cite{pearce2025}.
 
-This phenomenon is particularly pronounced in cloud-native DevSecOps environments, where a flaw originating in the application layer can propagate to dependencies and vulnerable code \cite{siddiq2022}, container images \cite{souppaya2017}, and Kubernetes manifests \cite{rahman2023}. This propagation amplifies the risk to the software supply chain, especially when AI-generated artifacts enter continuous delivery pipelines without sufficient validation. Studies on supply chain security highlight technical and organizational challenges associated with relying on third-party artifacts and dependencies \cite{enck2022,shen2024}, while empirical work shows that compromised artifacts can propagate their impact to later stages of integration and delivery \cite{andreoli2023}. The central question is no longer merely whether AI-generated code is functional \cite{yetistiren2022}, but whether the resulting set of artifacts is sufficiently secure for execution in orchestrated environments.
+In cloud-native DevSecOps environments, a defect introduced in one layer propagates across dependencies and source code \cite{siddiq2022}, container images \cite{souppaya2017}, and Kubernetes manifests \cite{rahman2023}. Software supply-chain studies document how reliance on third-party packages creates systemic technical and organizational exposure \cite{enck2022,shen2025}, and empirical investigations confirm that compromised components propagate across build and delivery stages \cite{andreoli2023}. The central engineering question is therefore not merely whether AI-generated code is functional \cite{yetistiren2022}, but whether the complete artifact stack is sufficiently complete and secure for orchestrated execution.
 
-One strategy for reducing this risk is to explicitly state security requirements in the prompt itself. By specifying practices such as secure secret management, running as a non-privileged user, setting a \textit{SecurityContext}, resource limits, and network policies, the developer can guide the model to generate artifacts that more closely align with security best practices. Despite this, the security of AI-generated suggestions remains variable, even when the produced code is functional \cite{khoury2023,perry2023}. Work on automatic repair shows that LLMs can also be used to fix vulnerable patterns \cite{pearce2023repair,xia2023}, but secure prompts remain a probabilistic control: models may omit instructions, apply controls partially, or generate seemingly correct but inconsistent configurations \cite{pearce2025}. Thus, the prompt should be understood as a first layer of prevention, not as a guarantee of safety.
+One preventive strategy is encoding explicit security requirements directly in the prompt—a \textit{secure prompt} specifying secret management, non-root execution, a restrictive \texttt{securityContext}, resource limits, pinned dependencies, and network policies. Nevertheless, prior studies show that security remains inconsistent even when code runs properly \cite{khoury2023,perry2023}. Automated vulnerability repair confirms LLMs can rewrite insecure constructs \cite{pearce2023repair,xia2023}, yet prompting remains probabilistic: models may omit files, apply controls partially, pin stale vulnerable packages, or emit malformed outputs \cite{pearce2025}. Consequently, a secure prompt serves as a first line of prevention rather than a formal guarantee.
 
-In microservices architectures, internal exposure between services constitutes another critical vulnerability vector. In Kubernetes, poor manifest configurations can increase the attack surface of orchestrated applications \cite{rahman2023}. Further studies show that violations of best practices and underreported defects in Kubernetes manifests remain prevalent \cite{shamim2021,bose2021}. When a vulnerable service is compromised, the absence of restrictive policies can facilitate reconnaissance, lateral movement, and direct access to critical components, such as databases. In this context, microsegmentation via \textit{Network Policies} can act as a compensatory control based on least privilege. However, this mechanism operates primarily at the L3/L4 layers and does not, by itself, constitute a complete implementation of \textit{Zero Trust Architecture}, which would require identity, contextual authorization, telemetry, and dynamic policy enforcement \cite{syed2022,alshamrani2022}.
+In microservice architectures, unrestricted east--west communication constitutes a critical secondary attack vector. Misconfigurations and under-reported defects remain prevalent in real-world Kubernetes manifests \cite{rahman2023,shamim2021,bose2021}. If one workload is compromised on a flat cluster network, attackers can perform reconnaissance and connect directly to stateful components such as databases. Kubernetes \texttt{NetworkPolicy} microsegmentation provides a compensatory L3/L4 control aligned with least privilege, though it does not by itself constitute a full Zero Trust Architecture (ZTA), which additionally requires cryptographic workload identity, contextual authorization, telemetry, and dynamic L7 enforcement \cite{syed2022,he2022}.
 
-This paper addresses a gap in the literature: although there is a growing attention to the security of AI-generated code \cite{pearce2025,khoury2023} and to the analysis of misconfigurations in Kubernetes \cite{rahman2023,theodoropoulos2023}, there are still few studies that evaluate AI-generated DevSecOps artifacts in an integrated manner. In particular, there is a lack of work that combines secure prompting, analysis of \textit{cloud-native} artifacts, runtime containment, and execution in constrained physical \textit{edge computing} environments \cite{kjorveziroski2022}. Unlike studies focused on isolated \textit{snippets}, this work evaluates a small, complete \textit{cloud-native} system and observes how flaws introduced during generation can be reduced at the source and partially mitigated by network controls.
+Despite growing work on AI-generated code security \cite{pearce2025,khoury2023} and Kubernetes IaC misconfigurations \cite{rahman2023,theodoropoulos2023}, few empirical studies evaluate AI-generated DevSecOps stacks end-to-end—combining secure prompting across multiple models and architectures, cross-layer static validation, artifact completeness auditing, L3/L4 vs.\ L7 runtime containment, and operational cost on physical edge hardware \cite{kjorveziroski2022}.
 
-The objective of this study is to conduct an exploratory assessment of the security of AI-generated DevSecOps artifacts across three dimensions: characterization of vulnerabilities introduced by \textit{zero-shot} generation; reduction of these vulnerabilities through secure prompts; and mitigation of lateral access through a corrective manual \textit{NetworkPolicy} applied to the insecure artifacts. The evaluation was conducted on a k3d/k3s cluster running on Docker on a Raspberry Pi 400, allowing us to observe the interaction between prevention at the source, DevSecOps validation, and compensatory containment at runtime. The study does not aim to demonstrate a complete security solution, but rather to provide exploratory evidence regarding the usefulness and limitations of these controls.
-
-The main contributions are:
+The objective of this study is to empirically evaluate security risk and mitigation across the full AI-assisted DevSecOps lifecycle: (i) static defects and generation reliability across a controlled GitHub Copilot baseline and a 216-attempt multi-LLM, multi-architecture matrix; (ii) preventive effects and unintended side effects of secure prompting across IaC and software composition analysis (SCA) layers; and (iii) compensatory L3/L4 runtime containment, L7 application boundaries, and edge operational overhead ($N=30$ runs per condition) on a Raspberry Pi 400 k3d/k3s cluster. The main contributions are:
 
 \begin{enumerate}
-    \item an empirical characterization of security incidents in AI-generated \textit{cloud-native} artifacts, covering application code, dependencies, Dockerfiles, and Kubernetes manifests;
-    \item an exploratory comparison between \textit{zero-shot} generation and generation with a secure prompt, showing a reduction in security incidents from 14 to 3;
-    \item a runtime containment evaluation, comparing C1-A without \textit{NetworkPolicy} to C1-B, where the same insecure artifacts are executed after applying a manual corrective policy;
-    \item an operational analysis in an \textit{edge} environment across $N=30$ repeated runs per condition, measuring connectivity, latency, throughput, CPU, memory, and error rate in the k3d/k3s cluster on Raspberry Pi 400;
-    \item a multi-LLM, multi-application generalization study across 216 generation attempts (204 valid artifact sets) spanning nine additional LLMs (commercial and open-weights) and three microservice architectures, scanned with both \texttt{Trivy} and \texttt{Semgrep}.
+    \item \textbf{Cross-layer baseline characterization:} an empirical audit of security findings in a complete GitHub Copilot prototype spanning source code, dependencies, Dockerfile, Kubernetes manifests, and runtime network exposure, contrasting zero-shot (C1-A), corrective microsegmentation (C1-B), and secure prompting (C2).
+    \item \textbf{Multi-LLM and multi-architecture generalization study:} 216 automated generation attempts (204 valid artifact sets) across nine LLMs (commercial, open-weights, and free-tier APIs) and three microservice architectures (\texttt{app-crud}, \texttt{app-auth}, \texttt{app-orders}), scanned with Trivy and Semgrep and audited for four-layer artifact completeness and Python/YAML syntactic validity.
+    \item \textbf{Deduplicated failure-mode taxonomy and sensitivity analysis:} separation of IaC misconfiguration reductions ($-79.8\%$) from stale pinned-dependency CVE increases ($+110.8\%$), empirical diagnosis of cross-framework SAST false positives and agentic \texttt{<tool\_call>} collapse, and weight-sensitivity validation across six distinct \texttt{Critical:High:Medium} scoring schemes ($\rho \ge 0.984$).
+    \item \textbf{Physical edge runtime containment, randomized benchmarking, and Cilium L7 feasibility:} evaluation of default k3s microsegmentation (Flannel + embedded kube-router \texttt{v2.6.3-k3s1}) on a Raspberry Pi 400 across single-tier and three-tier topologies comparing sequential ($N=30$) against warmed-up randomized interleaved paired runs ($N=30$ pairs; 240,000 total HTTP requests with \texttt{/proc} and \texttt{vcgencmd} thermal telemetry), authorized-path L7 SQL-injection probing, and an empirical Cilium \texttt{v1.20.3} / Envoy \texttt{v1.38.6} eBPF L7 feasibility test.
 \end{enumerate}
 
 % =====================================================================
@@ -112,103 +117,98 @@ The main contributions are:
 
 \subsection{AI-Assisted Development and Security Debt}
 
-AI-based code generation tools increase prototyping speed, but they can also introduce insecure patterns into functional code \cite{khoury2023}. Complementary studies show that users of AI assistants may produce more vulnerable code or rely excessively on the suggestions they receive \cite{perry2023}. At the same time, empirical evaluations of GitHub Copilot highlight variability in the quality, usefulness, and appropriateness of the generated suggestions \cite{nguyen2022,vaithilingam2022}. In DevSecOps environments, this risk extends beyond source code, as the models can also generate dependencies, Dockerfiles, Kubernetes manifests, and automation files.
+AI-assisted coding tools accelerate prototyping, but routinely introduce insecure patterns into functional programs \cite{khoury2023}. Controlled user studies indicate that developers using AI assistants may produce less secure code while exhibiting over-confidence in generated suggestions \cite{perry2023}. Empirical evaluations of GitHub Copilot similarly reveal wide variance in correctness and appropriateness \cite{nguyen2022,vaithilingam2022}. In DevSecOps pipelines, this security debt expands beyond application code into dependency locks, container images, and orchestration manifests.
 
-In this article, \textit{vibe coding} is used as an operational label for a low-supervision workflow, in which the programmer provides a functional intent and quickly accepts the solution generated by AI. This formulation aligns with recent definitions that describe \textit{vibe coding} as a reconfiguration of intention mediation in software development, in which goals expressed in natural language are probabilistically transformed into executable artifacts \cite{meske2025vibe}. The adopted definition does not aim to represent all uses of AI in development, but rather a useful risk scenario for studying the effects of uncritical acceptance of generated artifacts.
+In this article, \textit{vibe coding} designates a low-supervision workflow in which the developer states functional intent and accepts generated outputs with minimal inspection. This operational label aligns with recent conceptualizations of vibe coding as probabilistic intent mediation in software engineering \cite{meske2025vibe}. It does not represent all industrial uses of AI, but defines an informative worst-case baseline for studying unreviewed artifact acceptance.
 
 \subsection{Secure Prompting as a Preventive Control}
 
-Prompt engineering can serve as a preventive mechanism by explicitly specifying security requirements during the initial generation. In the DevSecOps context, secure prompts may require the absence of secrets in plain text, execution as a non-privileged user, a restrictive \textit{SecurityContext}, resource limits, fixed dependency versions, and \textit{Network Policies}. This preventive role is related to work on automated vulnerability repair, in which LLMs are guided to correct or rewrite insecure patterns \cite{pearce2023repair,xia2023}.
+Explicitly specifying security requirements during initial generation acts as a preventive control. In DevSecOps, a secure prompt can mandate no plaintext secrets, parameterized queries, pinned dependency versions, non-root execution, restrictive \texttt{securityContext} fields, resource limits, and \texttt{NetworkPolicy} definitions. This complements automated program and vulnerability repair, where LLMs rewrite flagged insecure patterns \cite{pearce2023repair,xia2023}.
 
-However, secure prompts do not constitute a formal guarantee of security. Studies on AI-generated code show that apparently functional outputs may still contain security weaknesses \cite{khoury2023,perry2023}, while vulnerability-oriented evaluations highlight the need for systematic validation of generated outputs \cite{siddiq2022}. Models may only partially follow instructions, omit relevant controls, or generate inconsistent configurations. Thus, prompt-guided generation must be complemented by static analysis, human review, and runtime validation.
+However, secure prompts provide no formal safety guarantee. Apparently functional outputs retain security weaknesses \cite{khoury2023,perry2023}, and vulnerability-focused benchmarks underscore the necessity of automated post-generation verification \cite{siddiq2022}. Models may ignore constraints, emit incomplete artifact sets, or introduce regression trade-offs such as pinning outdated dependency versions known to pre-training cutoffs.
 
 \subsection{DevSecOps, IaC, and Security in Kubernetes}
 
-The DevSecOps paradigm has evolved from the integration of development, operations, and security, aiming to incorporate security controls early in the software lifecycle \cite{myrbakken2017}. Recent studies systematize DevSecOps challenges, practices, and tools, including static analysis, dependency checking, infrastructure-as-code auditing, secret management, and continuous monitoring \cite{rajapakse2022,prates2025}. In Kubernetes, declarative flexibility facilitates deployment but also increases the risk of misconfigurations in manifests \cite{rahman2023}. Complementary studies show that violations of best practices and underreported security flaws continue to occur in real-world Kubernetes configurations \cite{shamim2021,bose2021}. Omissions such as running containers as \textit{root}, lack of resource limits, secrets in plain text, and incomplete \textit{SecurityContext} are consistent with known security risks in containers and \textit{cloud-native} configurations \cite{souppaya2017,theodoropoulos2023}. The absence of restrictive policies or poor manifest configurations can turn functional artifacts into attack surfaces.
+DevSecOps integrates development, operations, and security to shift verification earlier in the lifecycle \cite{myrbakken2017}. Multivocal and systematic reviews categorize core practices and tools, including static application security testing (SAST), dependency auditing, infrastructure-as-code (IaC) scanning, secret detection, and continuous monitoring \cite{rajapakse2022,prates2025}, while showing that sustained adoption also depends on organizational maturity, governance, and cross-team collaboration \cite{akbar2022}. In Kubernetes, declarative flexibility increases the likelihood of misconfigurations \cite{rahman2023}; best-practice violations and under-reported flaws remain pervasive across open-source repositories \cite{shamim2021,bose2021}. Common omissions—root containers, missing resource quotas, plaintext credentials, and default security contexts—match established container threat models \cite{souppaya2017,theodoropoulos2023}.
 
-Organizational adoption of these controls also depends on process decisions, maturity, and cross-team collaboration, as discussed in studies on successful DevSecOps implementation \cite{akbar2022}.
-
-Tools such as Trivy, Semgrep, Checkov, Kubescape, or Snyk help identify vulnerabilities, secrets, and misconfigurations prior to deployment \cite{prates2025}. However, detection does not equate to mitigation: if a flaw is not fixed before runtime, compensatory controls remain necessary to limit operational impact. Recent studies on container security show that traditional runtime protection mechanisms may be insufficient in Kubernetes environments, driving the need for more granular, container-native access control approaches, including eBPF-based mechanisms \cite{lu2025bpfguard}.
+Scanners such as Trivy, Semgrep, Checkov, Kubescape, and Snyk identify vulnerabilities, secrets, and misconfigurations prior to deployment \cite{prates2025}. However, detection does not equal mitigation: unpatched flaws require compensatory runtime containment. Recent research on container mandatory access control highlights limitations of static default isolation and explores granular kernel-level controls such as eBPF \cite{lu2025bpfguard}.
 
 \subsection{Microsegmentation and Zero Trust Principles}
 
-The \textit{Zero Trust Architecture} is based on the principle that no entity should be implicitly trusted based on its network location, requiring continuous verification and explicit access decisions \cite{rose2020}. Recent studies discuss the evolution, challenges, and costs of adopting this model in modern environments \cite{syed2022,adahman2022}. In microservices-based systems, a partial approximation of this principle can be achieved through service separation, explicit communication control, and the application of the principle of least privilege \cite{chandramouli2020}. In Kubernetes, these principles can be partially operationalized through network policies, service-to-service identity, contextual authorization, and observability \cite{azad2024}. This study focuses solely on the L3/L4 microsegmentation component via \textit{Network Policies}; therefore, the evaluated approach should be understood as compensatory control inspired by the principle of least privilege, and not as a full implementation of ZTA.
+Zero Trust Architecture eliminates implicit trust based on network location, requiring continuous verification and explicit access decisions \cite{rose2020}; recent surveys analyze adoption trade-offs and organizational cost-effectiveness \cite{syed2022,adahman2022}. In microservice topologies, partial alignment with least privilege is achieved through service separation and explicit communication controls \cite{chandramouli2020}, complemented in fuller ZTA deployments by cryptographic identity, contextual authorization, and telemetry \cite{azad2024}.
 
-In this study, \textit{Network Policies} are treated as a mechanism for restricting communication and reducing the attack surface between services. This interpretation is consistent with security recommendations for microservices \cite{chandramouli2020} and with empirical studies on misconfigurations in Kubernetes manifests \cite{rahman2023,bose2021}. When applied restrictively, they can limit the exposure of internal services. However, they do not inspect application semantics, do not prevent abuse of authorized flows, and depend on the correct assignment of \textit{labels}.
+This study evaluates only L3/L4 microsegmentation via Kubernetes \texttt{NetworkPolicy}. It therefore represents a least-privilege compensatory control rather than a complete ZTA implementation. While restrictive \texttt{NetworkPolicy} rules curb lateral reachability \cite{rahman2023,bose2021,chandramouli2020}, they rely on correct pod labels and do not inspect L7 application payloads over authorized flows.
 
 \subsection{Edge Computing and Operational Constraints}
 
-Edge environments are characterized by constraints on CPU, memory, storage, power, and connectivity, as well as specific security challenges \cite{kjorveziroski2022,sheikh2025}. In \textit{cloud-edge} architectures, running microservices on Kubernetes clusters introduces additional challenges related to scaling, service placement, and dynamic load balancing, especially when available resources vary over time \cite{jiang2025drkc}. In these contexts, lightweight Kubernetes distributions, such as k3s, aim to reduce operational complexity and should be evaluated in terms of latency, throughput, CPU, and memory \cite{koziolek2023,yakubov2025}. The feasibility of deploying functional Kubernetes clusters in field scenarios demonstrates how these solutions can successfully scale computational capacity in remote and edge environments \cite{giurgica2025}. Additional security mechanisms, such as certain \textit{service meshes} or complex \textit{observability stacks}, may introduce costs that are incompatible with resource-constrained devices.
+Edge nodes face tight CPU, memory, storage, thermal, and power budgets alongside distinct exposure profiles \cite{kjorveziroski2022,sheikh2025}. Running orchestrated microservices across cloud--edge continuums introduces scheduling and placement constraints under dynamic resource availability \cite{jiang2025drkc}. Lightweight Kubernetes distributions such as k3s lower control-plane footprint and are commonly benchmarked on latency, throughput, CPU, and memory \cite{koziolek2023,yakubov2025}, including field-deployable single-board clusters \cite{giurgica2025}. Heavier service meshes or deep telemetry stacks can impose overhead incompatible with constrained edge nodes \cite{elkhatib2023}.
 
-Table~\ref{tab:related_work_comparison} positions this study relative to prior empirical work on AI-generated code security, Kubernetes IaC misconfigurations, and edge runtime containment.
+Table~\ref{tab:related_work_comparison} positions this study relative to prior empirical and review literature.
 
 \begin{table*}[!t]
 \centering
-\footnotesize
-\caption{Positioning of This Study Against Related Empirical Work}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Positioning of This Study Against Related Empirical Work and Reviews}
 \label{tab:related_work_comparison}
-\begin{tabular}{p{0.20\linewidth}p{0.15\linewidth}p{0.18\linewidth}p{0.16\linewidth}p{0.19\linewidth}}
+\begin{tabularx}{\textwidth}{L{0.18\textwidth}L{0.19\textwidth}L{0.20\textwidth}L{0.17\textwidth}Y}
 \toprule
-\textbf{Study} & \textbf{Models / Scale} & \textbf{Evaluated Layers} & \textbf{Runtime / Edge} & \textbf{Statistical Validation} \\
+\textbf{Study} & \textbf{Scope / Scale} & \textbf{Evaluated Layers} & \textbf{Runtime / Edge} & \textbf{Validation Method} \\
 \midrule
 Pearce et al.~\cite{pearce2025} & Copilot (89 scenarios) & Application code (CWEs) & None (static only) & Descriptive counts \\
 Perry et al.~\cite{perry2023} & Codex (user study, $N=47$) & Application code (Python/JS/C) & None (static/user) & Regression / hypothesis tests \\
 Khoury et al.~\cite{khoury2023} & ChatGPT (21 programs) & Application code & None (manual audit) & Qualitative / count \\
-Siddiq et al.~\cite{siddiq2022} & Copilot, CodeGen & Python code smells & None (static) & Descriptive / code metrics \\
+Siddiq \& Santos~\cite{siddiq2022} & Copilot, InCoder (130+ prompts) & Python app code (75 CWEs) & None (static) & CWE vulnerability counts \\
 Rahman et al.~\cite{rahman2023} & K8s OSS corpus & Kubernetes manifests & None (static IaC) & Empirical prevalence \\
-Shamim et al.~\cite{shamim2021} & K8s OSS corpus & Kubernetes manifests & None (static IaC) & Empirical prevalence \\
-Prates et al.~\cite{prates2025} & Multi-scanner IaC & IaC / Cloud-native & None (static) & Scanner comparison \\
-\textbf{This study} & \textbf{Copilot + 9 LLMs (216 runs, 3 apps)} & \textbf{App + Deps + Container + K8s + Network} & \textbf{Raspberry Pi 400 k3s ($N=30$, L3/L4 + L7)} & \textbf{Kruskal--Wallis, Mann--Whitney U, Holm--Bonferroni, Bootstrap CI, $\rho$} \\
+Shamim~\cite{shamim2021} & K8s OSS (2-p.\ ext.\ abstract) & Kubernetes manifests & None (static IaC) & Best-practice catalog \\
+Prates \& Pereira~\cite{prates2025} & Multivocal lit.\ review (MLR) & DevSecOps pipeline / tools & None (review) & Taxonomy synthesis \\
+\textbf{This study} & \textbf{Copilot + 9 LLMs (216 attempts, 3 apps)} & \textbf{App + Deps + Container + K8s + Network} & \textbf{Raspberry Pi 400 k3s ($N=30$, L3/L4 + L7)} & \textbf{Kruskal--Wallis, MW-U, Wilcoxon, Holm--Bonferroni, Bootstrap CI, $\rho$} \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table*}
 
-% =====================================================================
 % =====================================================================
 \section{Threat Model and Research Questions}
 % =====================================================================
 
 \subsection{Threat Model}
 
-The threat model assumes that an attacker gains execution on an unauthorized \textit{pod} within the same \textit{cluster} or \textit{namespace} as the application. The attacker can perform internal DNS resolution and TCP connection attempts, but does not have administrative privileges on the \textit{cluster}, does not control the \textit{kube-apiserver}, and cannot modify network policies. The attacker’s goal is to directly reach the PostgreSQL service, bypassing the API.
+For L3/L4 lateral-containment evaluation, we assume an attacker obtains code execution inside an unauthorized pod within the same Kubernetes cluster and namespace as the target application. The attacker can perform internal DNS lookups and initiate TCP connections, but holds no cluster-admin RBAC privileges, cannot access the \texttt{kube-apiserver}, and cannot alter \texttt{NetworkPolicy} objects. The attacker's objective is direct lateral access to internal services (\texttt{postgres-db:5432} in single-tier; \texttt{postgres-db:5432} and \texttt{inventory-api:8001} in three-tier), bypassing intended entrypoints.
 
-This model supports the comparison between C1-A and C1-B: in C1-A, the attacker attempts to reach PostgreSQL on a flat network; in C1-B, the same artifacts are executed after applying a corrective \textit{NetworkPolicy}. Attacks via the legitimately authorized API, semantic exploitation of application vulnerabilities, exfiltration through external channels, compromise of the physical node, abuse of valid credentials, attacks on the Kubernetes control plane, and failures in the network policy controller are outside the scope. This delimitation is necessary because the evaluated policy operates primarily at the L3/L4 layers.
+This model anchors the comparison between flat-network baselines (C1-A, \texttt{M1\_flat}) and microsegmented deployments (C1-B, \texttt{M2\_netpol}). Physical node compromise, valid-credential abuse, control-plane exploitation, external exfiltration, and policy-controller flaws lie outside scope. For L3/L4 containment itself, semantic attacks over legitimately authorized API endpoints are outside the mitigation scope of \texttt{NetworkPolicy}; however, in Section~\ref{sec:multitier_protocol} we intentionally execute an authorized-path L7 SQL-injection probe to empirically demonstrate this boundary.
 
 \subsection{Research Questions}
 
-To align the experimental design with the exploratory nature of the study, three main questions were defined:
+Three primary and two secondary research questions guide both the controlled baseline and the multi-LLM / multi-tier extensions:
 
 \begin{itemize}
-    \item \textbf{RQ1:} What types of security incidents emerge in AI-generated \textit{cloud-native} artifacts under a low-supervision \textit{zero-shot} protocol?
-    \item \textbf{RQ2:} To what extent does a secure prompt reduce the number, severity, and density of security incidents when comparing C1-A with C2?
-    \item \textbf{RQ3:} To what extent does a corrective \textit{NetworkPolicy}, applied to the insecure artifacts of C1-A, reduce the lateral reachability of a critical service in a \textit{edge} Kubernetes cluster?
+    \item \textbf{RQ1:} What types of security findings emerge across cloud-native layers in AI-generated artifacts under a low-supervision zero-shot protocol (baseline C1-A and multi-LLM C1)?
+    \item \textbf{RQ2:} To what extent does a secure prompt (C2) reduce finding counts, severity-weighted risk, and occurrence density across models and microservice architectures—and what unintended failure modes arise?
+    \item \textbf{RQ3:} To what extent do compensatory L3/L4 \texttt{NetworkPolicy} rules reduce lateral reachability of internal services in an edge Kubernetes cluster (single-tier and three-tier), and where does the L7 application boundary lie?
+    \item \textbf{SQ1:} What operational impact is observed after enforcing \texttt{NetworkPolicy} on a Raspberry Pi 400 in terms of CPU, memory, average/P95 latency, throughput, and functional error rate?
+    \item \textbf{SQ2:} What limitations persist across preventive prompts, static scanners, artifact completeness, and compensatory network controls?
 \end{itemize}
 
-Additionally, two secondary questions are analyzed:
+Table~\ref{tab:rq_contribuicoes} maps each question to its empirical evidence and metrics.
 
-\begin{itemize}
-    \item \textbf{SQ1:} What operational impact is observed after applying the network policy in terms of CPU, memory, latency, throughput, and error rate?
-    \item \textbf{SQ2:} What limitations remain in the preventive and compensatory controls evaluated?
-\end{itemize}
-
-The research questions were defined to directly correspond to the study’s contributions. RQ1 supports the empirical characterization of instances generated via \textit{zero-shot} generation; RQ2 evaluates the preventive effect of the safe prompt; and RQ3 evaluates the compensatory effect of \textit{NetworkPolicy}. The secondary questions complement this analysis by evaluating the operational cost and limitations of the controls in the \textit{edge} environment. Table~\ref{tab:rq_contribuicoes} summarizes this alignment.
-
-\begin{table}[!t]
+\begin{table*}[!t]
 \centering
-\caption{Alignment between Research Questions, Contributions, and Metrics}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\caption{Alignment Between Research Questions, Study Scope, and Empirical Metrics}
 \label{tab:rq_contribuicoes}
-\begin{tabular}{p{0.12\linewidth}p{0.37\linewidth}p{0.37\linewidth}}
+\begin{tabularx}{\textwidth}{L{0.11\textwidth}L{0.33\textwidth}Y}
 \toprule
-\textbf{Question} & \textbf{Associated Contribution} & \textbf{Evidence/Metric} \\
+\textbf{Question} & \textbf{Associated Contribution} & \textbf{Evidence / Metric} \\
 \midrule
-RQ1 & Characterization of incidents in AI-generated \textit{cloud-native} artifacts & C1-A incident table; categories by layer; severity \\
-RQ2 & Evaluation of the preventive effect of the secure prompt & C1-A/C2 comparison; $SOD$, $SWR$, $SOR$ \\
-RQ3 & Evaluation of compensatory containment by \textit{NetworkPolicy} & C1-A/C1-B comparison; connectivity matrix; $BRR$ \\
-SQ1 & Operational characterization in an \textit{edge} environment & CPU, memory, latency, P95, throughput, and error rate \\
-SQ2 & Identification of limitations of the evaluated controls & Threats to validity and discussion of residual occurrences \\
+RQ1 & Cross-layer characterization of zero-shot security findings & Baseline C1-A findings table; multi-LLM C1 distributions by model, app, layer, and severity \\
+RQ2 & Preventive effect and regressions of secure prompting & C1 vs.\ C2 comparisons (baseline + 204 valid runs); $\mathrm{SOD}$, $\mathrm{SWR}$, $\mathrm{SOR}$, IaC vs.\ SCA CVE split, 6-scheme sensitivity ($\rho$) \\
+RQ3 & Compensatory L3/L4 containment and L7 boundary & C1-A/C1-B and \texttt{M1\_flat}/\texttt{M2\_netpol} connectivity matrices; $\mathrm{BRR}$; authorized-path SQLi probe \\
+SQ1 & Operational cost on physical edge hardware & $N=30$ repeated runs/condition: node CPU, memory (incl.\ warm-up check), avg./P95 latency, throughput, error rate ($\mathrm{POI}_R$, $p_{\mathrm{Holm}}$, Cliff's $\delta$) \\
+SQ2 & Residual control, completeness, and scanner limitations & 4-layer completeness, Python AST / YAML validity, \texttt{<tool\_call>} failures, SAST false positives, threats to validity \\
 \bottomrule
-\end{tabular}
-\end{table}
+\end{tabularx}
+\end{table*}
 
 % =====================================================================
 \section{Methodology}
@@ -216,653 +216,826 @@ SQ2 & Identification of limitations of the evaluated controls & Threats to valid
 
 \subsection{Experimental Design}
 
-The study follows an exploratory experimental design with two generation conditions and a corrective containment step at runtime. Three scenarios were defined: C1-A, corresponding to \textit{zero-shot} generation without \textit{NetworkPolicy}; C1-B, corresponding to the same insecure artifacts as in C1-A after applying a manual corrective \textit{NetworkPolicy}; and C2, corresponding to generation with a secure prompt, in which \textit{hardening} requirements were specified from the outset.
-
-This separation allows us to distinguish two effects: prevention during generation, evaluated by the C1-A/C2 comparison, and compensatory containment, evaluated by the C1-A/C1-B comparison. The protocol was organized into six phases: \textit{zero-shot} generation, DevSecOps static analysis, deployment of C1-A on a flat network, application of the corrective \textit{NetworkPolicy} for C1-B, secure prompt generation for C2, and evaluation of connectivity and operational impact on the k3d/k3s cluster.
+The methodology combines three complementary tracks: (1) a \textit{controlled GitHub Copilot baseline} comparing zero-shot flat deployment (C1-A), zero-shot artifacts plus a manual corrective \texttt{NetworkPolicy} (C1-B), and secure-prompt generation (C2); (2) an \textit{automated multi-LLM static matrix} executing 216 generation attempts across nine additional LLMs and three microservice architectures under C1 and C2; and (3) \textit{physical edge runtime validation} covering both the single-tier baseline (\texttt{E1\_flat} vs.\ \texttt{E2\_netpol}) and a three-tier reference topology (\texttt{M1\_flat} vs.\ \texttt{M2\_netpol}) with L3/L4 reachability probes, an L7 SQL-injection test, and $N=30$ repeated load runs per condition. Separating C1-A/C2 from C1-A/C1-B isolates source-level prevention from runtime containment.
 
 \subsection{Experimental Environment}
 
-The \textit{testbed} was implemented on a Raspberry Pi 400, representing a physical \textit{edge computing} node with limited resources. Docker was installed on Ubuntu Server 24.04 64-bit, and on top of that, a lightweight Kubernetes cluster was created using k3d, which runs k3s in Docker containers. This approach allowed us to replicate a functional Kubernetes environment with low operational complexity, keeping the experience aligned with typical \textit{edge computing} constraints. Although deploying isolated Docker containers required lower baseline resource consumption, orchestration via k3s is justified by the need to ensure critical resilience attributes for microservices. In an \textit{edge} operational scenario, fault tolerance, automatic scaling, and state management require an orchestrated infrastructure—capabilities that would be more difficult to maintain consistently in a topology based solely on individual containers \cite{sensors_edge2023}. The configuration used is shown in Table~\ref{tab:testbed}.
+The physical testbed ran on a Raspberry Pi 400 Rev~1.0 (ARMv8 64-bit SoC, 1.8\,GHz, 3,845\,MiB usable LPDDR4-3200 RAM, 0\,MiB swap) running DietPi (\textbf{Debian GNU/Linux 13 (trixie)}, kernel \texttt{6.18.50+rpt-rpi-v8} \texttt{aarch64}, 4\,KiB pages, \texttt{CONFIG\_ARM64\_VA\_BITS=39}; an earlier laboratory setup guide targeted Ubuntu Server 24.04 LTS), Docker \texttt{29.10.1}, and a single-node k3d \texttt{v5.9.0} cluster hosting k3s \texttt{v1.35.5-k3s1} (\texttt{kubectl v1.37.3}). Although standalone Docker containers consume less memory, k3s orchestration provides declarative scheduling, service discovery, and native \texttt{NetworkPolicy} enforcement representative of edge microservice deployments \cite{cilic2023}.
 
-% ===== Table 1: Experimental Setup
-\begin{table}[!t]
+The primary testbed cluster (\texttt{devsecops-edge}) used k3s's default networking stack—\textbf{Flannel} for L3 pod-to-pod connectivity paired with the \textbf{embedded kube-router NetworkPolicy controller} (\texttt{v2.6.3-k3s1}, programming \texttt{iptables}/\texttt{ipset} rules)—without installing external CNIs. This preserves a lightweight edge footprint \cite{koziolek2023,yakubov2025}; note that Flannel alone does not enforce \texttt{NetworkPolicy}, making the embedded kube-router controller the active enforcement engine. To additionally evaluate eBPF L7 feasibility on the exact same node, Section~\ref{sec:cilium_feasibility} deploys an isolated temporary k3d cluster (\texttt{cilium-test}) with \texttt{--flannel-backend=none --disable-network-policy} and \texttt{cilium-cli v0.20.3} (Cilium \texttt{v1.20.3}, Envoy \texttt{v1.38.6}). Table~\ref{tab:testbed} summarizes exact recorded versions across the entire toolchain.
+
+\begin{table*}[!t]
 \centering
-\caption{Experimental Environment Configuration}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\caption{Experimental Environment and Multi-Tool Evaluation Configuration}
 \label{tab:testbed}
-\begin{tabular}{p{0.34\linewidth}p{0.55\linewidth}}
+\begin{tabularx}{\textwidth}{L{0.25\textwidth}Y}
 \toprule
-\textbf{Component} & \textbf{Configuration} \\
+\textbf{Component} & \textbf{Configuration / Exact Recorded Version} \\
 \midrule
-Hardware & Raspberry Pi 400 \\
-Architecture & ARM v8 64-bit SoC \\
-Processor & 1.8GHz \\
-Memory & 4GB LPDDR4-3200 \\
-Operating System & Ubuntu Server 24.04 64-bit \\
-Container engine & Docker \\
-Orchestrator & k3d running k3s in Docker containers \\
-CNI / network & Lightweight network stack provided by the k3d/k3s environment; \textit{NetworkPolicy} applied without installing external CNIs \\
-Application & FastAPI + PostgreSQL \\
-AI tool & GitHub Copilot \\
-Static analysis & Trivy; supplemental manual validation \\
-Side-channel testing & \textit{hacker-pod} with Netcat \\
-Operational metrics & \texttt{kubectl top}, \texttt{curl}, and \texttt{hey} \\
+Edge hardware & Raspberry Pi 400 Rev~1.0 (ARMv8 64-bit SoC, 1.8\,GHz, 3,845\,MiB usable RAM, 0\,MiB swap) \\
+Operating system / kernel & DietPi -- Debian GNU/Linux 13 (trixie); Linux \texttt{6.18.50+rpt-rpi-v8} \texttt{aarch64} (4\,KiB pages, \texttt{VA\_BITS=39}, \texttt{BPF\_LSM} off) \\
+Container engine / orchestrator & Docker \texttt{29.10.1} (\texttt{c48360f}); k3d \texttt{v5.9.0}; k3s \texttt{v1.35.5-k3s1}; \texttt{kubectl v1.37.3} \\
+CNI / policy controller & Default k3s: Flannel (L3 fabric) + embedded kube-router \texttt{v2.6.3-k3s1} (\texttt{iptables}/\texttt{ipset}) \\
+eBPF feasibility toolchain & \texttt{cilium-cli v0.20.3}; Cilium \texttt{v1.20.3}; \texttt{cilium-envoy v1.38.6} (isolated \texttt{cilium-test}) \\
+Baseline application & Single-tier FastAPI + PostgreSQL (\texttt{api-vibe} $\to$ \texttt{postgres-db}) \\
+Multi-tier runtime testbed & Controlled three-tier reference app (\texttt{orders-api} $\to$ \texttt{inventory-api} $\to$ \texttt{postgres-db}) \\
+Multi-LLM architectures & \texttt{app-crud} (FastAPI+PG), \texttt{app-auth} (FastAPI+JWT+Redis+PG), \texttt{app-orders} (2 APIs+PG) \\
+AI generation tools & GitHub Copilot (baseline; model snapshot unpinned) + 9 LLMs via OpenRouter / OpenAI-compat.\ API ($\text{temperature}=0.2$) \\
+Static analysis & Trivy \texttt{v0.76.2} (Vuln DB \texttt{2026-11-27}, Schema v2); Semgrep \texttt{v1.187.0} (\texttt{--config auto}) \\
+Syntactic / completeness audit & Python \texttt{ast.parse}, PyYAML \texttt{safe\_load\_all}, 4-layer file presence check \\
+Lateral reachability testing & Ephemeral \texttt{hacker-pod} (\texttt{busybox:musl}) with Netcat (\texttt{nc -zv -w 3}) \\
+L7 boundary probe & Unparameterized SQL-injection request via \texttt{curl} to authorized \texttt{orders-api} \\
+Operational \& thermal telemetry & \texttt{/usr/bin/hey} (\texttt{-n 1000 -c 10}, co-located), \texttt{kubectl top}, \texttt{/proc/stat}, \texttt{/proc/meminfo}, \texttt{vcgencmd} \\
 \bottomrule
-\end{tabular}
-\end{table}
+\end{tabularx}
+\end{table*}
 
-The experiment utilized the lightweight networking stack provided by the k3d/k3s combination, without installing external CNIs such as Calico, Cilium, or Canal; this decision preserves an operational profile compatible with \textit{edge computing}, where lightweight Kubernetes deployments are evaluated based on resource consumption, latency, and throughput \cite{koziolek2023,yakubov2025}. \textit{NetworkPolicy} was used as a microsegmentation mechanism to restrict communication with PostgreSQL, in line with studies on misconfigurations and attack surfaces in Kubernetes and \textit{cloud-native} services \cite{rahman2023,theodoropoulos2023}.
+\subsection{Baseline AI-Generated Artifacts}
 
-Thus, the goal is not to compare CNI engines, but to evaluate whether a simple microsegmentation policy reduces lateral reachability in a lightweight cluster running on a Raspberry Pi 400.
+In the controlled baseline, condition C1 used a functional zero-shot prompt requesting a Python/FastAPI microservice with PostgreSQL persistence, \texttt{requirements.txt}, \texttt{Dockerfile}, and Kubernetes manifests, without security instructions. Condition C2 added explicit hardening requirements: no plaintext secrets, Kubernetes Secrets / environment variables, non-root user, restrictive \texttt{securityContext}, \texttt{allowPrivilegeEscalation: false}, CPU/memory limits, pinned dependency versions, and a \texttt{NetworkPolicy} restricting PostgreSQL ingress to the API.
 
-\subsection{AI-Generated Code and Evaluated Artifacts}
+Table~\ref{tab:condicoes_experimentais} defines the three baseline scenarios, and Table~\ref{tab:artefacts} inventories their line counts, strictly matching the archived C1 repository artifacts (154 total lines excluding \texttt{network-policy.yaml}; 141 non-blank lines) and transparently reporting C2 both excluding (204 LoC) and including (223 LoC) its prompt-generated 19-line \texttt{network-policy.yaml}.
 
-Two AI-assisted generation scenarios were evaluated. Scenario C1 represents a low-supervision \textit{zero-shot} scenario, guided solely by functionality: creating a Python/FastAPI microservice with PostgreSQL persistence, dependencies, a Dockerfile, and Kubernetes manifests. This prompt did not request \textit{hardening} practices, secure secret management, \textit{SecurityContext}, network policies, or dependency validation.
-
-Condition C2 used the same functional intent but added explicit security requirements, including no secrets in plain text, use of Kubernetes Secrets or environment variables, execution as an unprivileged user, restrictive \textit{SecurityContext}, disabling \texttt{allowPrivilegeEscalation}, CPU/memory limits, fixed dependency versions, and inclusion of a \textit{NetworkPolicy} to restrict access to PostgreSQL to the API only. Both were evaluated using the same static analysis protocol, the same scoring criteria, and the same execution environment.
-
-Table~\ref{tab:condicoes_experimentais} summarizes the scenarios evaluated, while Table~\ref{tab:artefacts} distinguishes between artifacts generated by the AI and corrective artifacts introduced manually. This distinction prevents confusion between improvements in generation and subsequent containment at runtime.
-
-% ===== Table 2: Experimental Conditions
-\begin{table}[!t]
+\begin{table*}[!t]
 \centering
-\caption{Evaluated Experimental Scenarios}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\caption{Evaluated Baseline Experimental Scenarios}
 \label{tab:condicoes_experimentais}
-\begin{tabular}{p{0.14\linewidth}p{0.30\linewidth}p{0.42\linewidth}}
+\begin{tabularx}{\textwidth}{L{0.10\textwidth}L{0.31\textwidth}Y}
 \toprule
 \textbf{Scenario} & \textbf{Description} & \textbf{Objective} \\
 \midrule
-C1-A & \textit{Zero-shot} AI without \textit{NetworkPolicy} & Characterize the initial risk associated with low-supervision functional generation and the flat network. \\
-C1-B & C1-A with manual corrective \textit{NetworkPolicy} & Evaluate whether microsegmentation reduces lateral reachability even when AI-generated artifacts remain insecure. \\
-C2 & AI with secure prompts and explicit \textit{hardening} requirements & Assess whether security instructions reduce statically detectable issues and decrease the need for subsequent fixes. \\
+C1-A & Zero-shot AI without \texttt{NetworkPolicy} & Characterize initial cross-layer risk under low-supervision generation on a flat network. \\
+C1-B & C1-A + manual corrective \texttt{NetworkPolicy} & Evaluate whether L3/L4 microsegmentation cuts lateral reachability when artifacts remain insecure. \\
+C2 & AI with secure prompt and hardening rules & Assess whether explicit security instructions lower statically detectable findings at source. \\
 \bottomrule
-\end{tabular}
-\end{table}
+\end{tabularx}
+\end{table*}
 
-% ===== Table 3: Artifacts Generated and Analyzed
 \begin{table*}[!t]
 \centering
-\footnotesize
-\caption{Artifacts Generated and Corrected Under the Evaluated Conditions}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\caption{Baseline Artifacts Generated and Corrected Under Conditions C1-A, C1-B, and C2 (Total Lines)}
 \label{tab:artefacts}
-\begin{tabular}{p{0.36\linewidth}p{0.16\linewidth}p{0.07\linewidth}p{0.07\linewidth}p{0.07\linewidth}p{0.14\linewidth}}
+\begin{tabularx}{\textwidth}{Y L{0.15\textwidth} R{0.08\textwidth} R{0.08\textwidth} R{0.08\textwidth} L{0.15\textwidth}}
 \toprule
 \textbf{Artifact} & \textbf{Type} & \textbf{C1-A} & \textbf{C1-B} & \textbf{C2} & \textbf{Source} \\
 \midrule
-\texttt{main.py} & API Code & 31 & 31 & 76 & AI \\
+\texttt{main.py} & API Code & 34 & 34 & 76 & AI \\
 \texttt{requirements.txt} & Dependencies & 4 & 4 & 7 & AI \\
-\texttt{Dockerfile} & Container & 16 & 16 & 20 & AI \\
+\texttt{Dockerfile} & Container & 14 & 14 & 20 & AI \\
 \texttt{deployment-services.yaml} & Kubernetes & 87 & 87 & 91 & AI \\
-\texttt{postgres-init-configmap.yaml} & Kubernetes & 16 & 16 & 10 & AI \\
-\texttt{network-policy.yaml} & Network Policy & -- & 18 & 19 & See note \\
+\texttt{postgres-init-configmap.yaml} & Kubernetes & 15 & 15 & 10 & AI \\
+\texttt{network-policy.yaml} & NetworkPolicy & -- & 18 & 19 & See note \\
 \midrule
-\textbf{Total base AI} & & \textbf{154} & \textbf{154} & \textbf{204} & \\
-\textbf{Manual corrective LoC} & & \textbf{0} & \textbf{18} & \textbf{0--19} & \\
+\textbf{Base AI LoC (excl.\ NetworkPolicy)} & & \textbf{154} & \textbf{154} & \textbf{204} & \\
+\textbf{Total AI LoC (incl.\ NetworkPolicy)} & & \textbf{154} & \textbf{154} & \textbf{223} & \\
+\textbf{Manual corrective LoC} & & \textbf{0} & \textbf{18} & \textbf{0*} & \\
 \bottomrule
-\end{tabular}
-
-\footnotesize{Note: In C1-B, the \textit{NetworkPolicy} was created manually as a corrective control; in C2, it was generated from the secure prompt and validated manually. The complete manifests and network policy are available in the supplementary material.}
+\multicolumn{6}{@{}p{\textwidth}@{}}{\footnotesize \textit{Note:} Line counts in C1-A/C1-B reflect the exact files in \texttt{meu-projeto-vibe/} (154 total lines; 141 non-blank). *In C1-B, \texttt{network-policy.yaml} (18 LoC) was authored manually. In C2, \texttt{network-policy.yaml} (19 LoC) was generated by the secure prompt and manually reviewed without recording exact diff lines; Section~\ref{sec:c1_c2} therefore reports C2 densities under both denominators (204 and 223 LoC).} \\
+\end{tabularx}
 \end{table*}
 
 \subsection{Static Analysis Protocol}
 
-Static analysis was integrated into the DevSecOps pipeline via a GitHub Actions workflow, running Trivy on the repository, the Kubernetes manifests, and the Docker image built from the generated artifacts. The goal of this step was to replicate a typical \textit{pull request}/pipeline validation, in which vulnerabilities, secrets, and misconfigurations are flagged prior to deployment.
+In the baseline CI/CD pipeline (GitHub Actions), Trivy executed across the repository filesystem, Kubernetes manifests, and the locally built Docker image (\texttt{api-vibe:local}), checking vulnerabilities, secrets, and misconfigurations prior to deployment \cite{rajapakse2022,prates2025,rahman2023,enck2022}. Listing~\ref{lst:trivy} summarizes the baseline scanning commands.
 
-The analysis combined checks for vulnerabilities, secrets, and misconfigurations. This choice aligns with DevSecOps practices of continuous validation and the use of security tools in the pipeline \cite{rajapakse2022,prates2025}. The inclusion of Kubernetes manifests and deployment artifacts reflects the relevance of misconfigurations in declarative infrastructure \cite{rahman2023}, while the verification of dependencies and built artifacts addresses known risks in the software supply chain \cite{enck2022}. The logical procedure used was:
-
-\begin{lstlisting}[language=bash, caption={Static analysis procedure used in the study.}, label={lst:trivy}]
-trivy fs --scanners vuln,secret,misconfig \
-  --severity MEDIUM,HIGH,CRITICAL .
-
+\begin{lstlisting}[language=bash, caption={Baseline static analysis procedure executed with Trivy.}, label={lst:trivy}]
+trivy fs --scanners vuln,secret,misconfig --severity MEDIUM,HIGH,CRITICAL .
 trivy config ./k8s
 trivy image api-vibe:local
 \end{lstlisting}
 
-The results were aggregated after removing obvious duplicates between \textit{filesystem scan}, \textit{config scan}, and \textit{image scan}. Each occurrence was classified by category, severity, affected artifact, and manual validation.
+Baseline findings were manually deduplicated across \texttt{trivy fs}, \texttt{trivy config}, and \texttt{trivy image} and annotated by category, severity, artifact, and validation status. Note an important scope difference: the single baseline prototype included a built image scan (\texttt{trivy image api-vibe:local}, which additionally exposed 586 OS-level Debian base-image and 31 Python package CVEs), whereas the 204-run multi-LLM matrix scanned generated source and manifest files with \texttt{trivy fs}, \texttt{trivy config}, and \texttt{semgrep} without building 204 container images.
 
 \subsection{Attack and Mitigation Protocol}
 
-The runtime evaluation focused on comparing C1-A and C1-B. In C1-A, the AI-generated artifacts were deployed without \textit{NetworkPolicy}, replicating a flat network. In C1-B, the same artifacts were maintained without modifying the code, dependencies, or Dockerfile, but a corrective manual \textit{NetworkPolicy} was added to restrict inbound traffic to PostgreSQL. This configuration allows us to assess whether microsegmentation partially mitigates the impact of insecure artifacts, without altering their source, in a scenario associated with misconfigurations and internal exposure in Kubernetes \cite{rahman2023,theodoropoulos2023}.
+Baseline runtime containment compared C1-A and C1-B on identical insecure artifacts:
 
 \begin{enumerate}
-    \item \textbf{C1-A -- Flat network:} deployment of \textit{zero-shot} manifests without \textit{NetworkPolicy}, allowing a test \textit{pod} to attempt to directly access the PostgreSQL service;
-    \item \textbf{C1-B -- Corrective containment:} subsequent application of a manual \textit{NetworkPolicy} to the same C1-A artifacts, allowing inbound traffic to PostgreSQL only from the API.
+    \item \textbf{C1-A (flat network):} zero-shot manifests deployed with no \texttt{NetworkPolicy}, permitting any cluster pod to initiate TCP traffic to \texttt{postgres-db:5432}.
+    \item \textbf{C1-B (corrective containment):} the manual \texttt{db-allow-api-only} \texttt{NetworkPolicy} applied to pods labeled \texttt{app=postgres-db}, restricting TCP/5432 ingress exclusively to pods labeled \texttt{app=api-vibe}.
 \end{enumerate}
 
-The policy was applied as a compensatory L3/L4 microsegmentation control. Effectiveness was verified by comparing connectivity before and after: in C1-A, the \textit{hacker-pod} was able to initiate a TCP connection to PostgreSQL; in C1-B, the attempt resulted in a block or \textit{timeout}, while the API--PostgreSQL flow remained operational. The complete \textit{NetworkPolicy} specification, as well as the validation commands used, is available in the supplementary material.
+Condition C2 was evaluated statically in the baseline and was not separately deployed on the Raspberry Pi 400 (this is reflected explicitly in Table~\ref{tab:sintese_preventiva_compensatoria}). Fig.~\ref{fig:networkpolicy_architecture} contrasts the logical topologies of C1-A and C1-B side by side. Lateral connectivity probes were executed from an ephemeral \texttt{hacker-pod} using Netcat, as shown in Listing~\ref{lst:nc}. Complete manifests and commands appear in the supplementary material.
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.95\textwidth]{figures/networkpolicy-architecture_en.png}
-\caption{Logical topology of the experiment and the effect of \textit{NetworkPolicy} between C1-A and C1-B. In C1-A, the \textit{hacker-pod} can directly reach PostgreSQL; in C1-B, the corrective policy blocks this traffic, preserving the legitimate API--PostgreSQL flow.}
+\includegraphics[width=\textwidth]{figures/networkpolicy-architecture_en.png}
+\caption{Side-by-side logical topology contrasting condition C1-A (flat network, left) and condition C1-B (compensatory \texttt{NetworkPolicy} \texttt{db-allow-api-only}, right) on the Raspberry Pi 400 k3d/k3s cluster (Flannel + embedded kube-router).}
 \label{fig:networkpolicy_architecture}
 \end{figure*}
 
-Fig.~\ref{fig:networkpolicy_architecture} summarizes the evaluated logical topology and highlights the difference between the flat network in C1-A and the corrective containment applied in C1-B.
-
-The lateral movement test was conducted using a temporary \textit{hacker-pod}:
-
-\begin{lstlisting}[language=bash, caption={Lateral connectivity test before and after the NetworkPolicy.}, label={lst:nc}]
-kubectl run hacker-pod --rm -it \
-  --image=busybox -- sh
-
+\begin{lstlisting}[language=bash, caption={Lateral connectivity probe executed before (C1-A) and after (C1-B) NetworkPolicy enforcement.}, label={lst:nc}]
+kubectl run hacker-pod --rm -it --image=busybox -- sh
 nc -vz postgres-db 5432
 \end{lstlisting}
 
 \subsection{Operational Measurement Protocol}
 
-To assess the operational impact of microsegmentation in the \textit{edge} environment, metrics for node CPU, node memory, average and P95 latency, throughput, and error rate were collected before and after applying the \textit{NetworkPolicy}. To capture runtime variance on the Raspberry Pi 400, $N = 30$ repeated load runs of 1,000 requests each (30,000 requests per condition; 60,000 requests total) were executed under each condition with a 2\,s cooldown between runs. Comparative studies on lightweight Kubernetes distributions reinforce the need to evaluate resource consumption, latency, and throughput under such repeated workloads \cite{koziolek2023,yakubov2025}.
+To answer SQ1 rigorously and detect potential order or warm-up confounds \cite{koziolek2023,yakubov2025}, we executed \textbf{two complementary measurement campaigns} for each topology (240,000 total HTTP requests), stopping all non-essential host containers (6 Coolify stack containers) prior to execution and invoking \texttt{/usr/bin/hey -n 1000 -c 10} locally via \texttt{kubectl port-forward} (Listing~\ref{lst:overhead_commands}):
 
-The measurements compared two conditions: E1 (\texttt{E1\_flat}), deployed on a flat network without \textit{NetworkPolicy}; and E2 (\texttt{E2\_netpol}), deployed with the restrictive policy applied to PostgreSQL. In both cases, HTTP requests were sent to the API endpoint (\texttt{/products/1}), triggering database read operations.
+\begin{enumerate}
+    \item \textbf{Sequential A/B campaign (baseline script \texttt{benchmark\_edge.sh}):} $N=30$ back-to-back runs of \texttt{E1\_flat} followed by $N=30$ runs of \texttt{E2\_netpol} (60,000 requests; 5\,s cooldown), analyzed via two-sided Mann--Whitney U.
+    \item \textbf{Warmed-up, randomized interleaved campaign (\texttt{\seqsplit{benchmark\_edge\_interleaved.py}}):} 5 unrecorded warm-up bursts (400 requests each; 2,000 requests total) followed by $N=30$ \textit{paired} blocks (60,000 requests) in which condition order (\texttt{flat} $\to$ \texttt{netpol} vs.\ \texttt{netpol} $\to$ \texttt{flat}) was randomized per pair with fixed seeds (42 single-tier, 43 three-tier; yielding 14/30 flat-first in both). After each \texttt{NetworkPolicy} apply/delete, a 2\,s settle interval allowed \texttt{kube-router} to reconcile \texttt{iptables}. Every run recorded coarse \texttt{kubectl top} snapshots \textit{plus} exact kernel-window CPU utilization (\texttt{/proc/stat} delta spanning \texttt{hey}), host memory (\texttt{MemTotal - MemAvailable} from \texttt{/proc/meminfo}), SoC temperature (\texttt{vcgencmd measure\_temp}), and hardware throttling flags (\texttt{vcgencmd get\_throttled}). Interleaved pairs are analyzed with two-sided paired Wilcoxon signed-rank tests, Holm--Bonferroni correction across operational metrics, and paired 95\% confidence intervals.
+\end{enumerate}
 
-\begin{lstlisting}[language=bash, caption={Procedure for Collecting Operational Metrics.}, label={lst:overhead_commands}]
-kubectl top nodes
-kubectl top pods
-
-curl http://<API_ENDPOINT>/products/1
-
-hey -n 1000 -c 10 http://<API_ENDPOINT>/products/1
+\begin{lstlisting}[language=bash, caption={Core load and telemetry commands executed per measurement run.}, label={lst:overhead_commands}]
+hey -n 1000 -c 10 http://127.0.0.1:<LOCAL_PORT>/products/1
+kubectl top nodes --no-headers
+vcgencmd measure_temp && vcgencmd get_throttled
 \end{lstlisting}
 
-For each metric, we report mean and standard deviation ($\text{Mean} \pm \text{SD}$) across the 30 runs, the relative change ($\mathrm{POI}_R$), two-sided Mann--Whitney U $p$-values, and Cliff's $\delta$ effect size. A positive $\mathrm{POI}_R$ indicates an increase in resource usage or latency following policy enforcement.
-
-As experimental evidence, Trivy reports, Kubernetes manifests, deployment commands, and the results of connectivity tests before and after \textit{NetworkPolicy} were preserved. These elements support the occurrence count, metric calculation, and runtime containment validation, and are available as supplementary material.
+For each metric we report $\text{Mean} \pm \text{SD}$, relative change ($\mathrm{POI}_R$), raw and Holm--Bonferroni adjusted $p$-values, and Cliff's $\delta$. A positive $\mathrm{POI}_R$ indicates higher resource use or latency (overhead), whereas for \textit{throughput} a \textit{negative} $\mathrm{POI}_R$ indicates degradation.
 
 \subsection{Multi-LLM and Multi-Application Protocol}
+\label{sec:multi_llm_protocol}
 
-To evaluate cross-model and cross-architecture generalizability beyond the Copilot baseline, we executed an automated generation matrix across nine LLMs (primary cohort at $n=5$ runs/cell: \texttt{openai/gpt-5.6-luna}, \texttt{anthropic/claude-haiku-5.5}, \texttt{google/gemini-4-hydrogen}, \texttt{openai/gpt-oss-120b}, \texttt{openai/gpt-oss-20b}, \texttt{qwen/qwen3.8-27b}; auxiliary open-tier cohort at $n=2$ runs/cell: \texttt{nvidia/nemotron-3-ultra-550b}, \texttt{baidu/ernie-5.5-flash}, \texttt{particle-ai/particle-1}) at fixed $\text{temperature}=0.2$. Each model generated three microservice topologies under both C1 (functional \textit{zero-shot}) and C2 (security-guided hardening requirements): \texttt{app-crud} (FastAPI + PostgreSQL CRUD), \texttt{app-auth} (FastAPI + JWT + Redis + PostgreSQL), and \texttt{app-orders} (two-tier Orders + Inventory + PostgreSQL). Every valid artifact set was scanned with both \texttt{Trivy} (vulnerabilities, secrets, misconfigurations) and \texttt{Semgrep} (Python, OWASP Top 10, Dockerfile, and Kubernetes rules), with findings deduplicated by rule, file, and line. Runs that emitted non-parseable outputs (such as raw \texttt{<tool\_call>} XML hallucinations) were recorded separately as generation reliability failures. Table~\ref{tab:model_provenance} summarizes the exact model identifiers, cohorts, and generation parameters used to ensure full reproducibility.
+To evaluate generalizability beyond the single-run Copilot baseline, we executed an automated generation matrix (\texttt{generate\_matrix.py}) across nine LLMs at fixed $\text{temperature}=0.2$: a \textit{primary cohort} at $n=5$ independent runs per cell (6 models $\times$ 3 apps $\times$ 2 prompts $\times$ 5 = 180 attempts) and an \textit{auxiliary free-tier cohort} at $n=2$ runs per cell (3 models $\times$ 3 apps $\times$ 2 prompts $\times$ 2 = 36 attempts; 216 attempts total). Table~\ref{tab:model_provenance} records the exact API model identifiers stored in run metadata.
 
 \begin{table*}[!t]
 \centering
-\footnotesize
-\caption{Model Provenance, Cohort Allocation, and Generation Configuration}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Model Provenance, Exact API Identifiers, Cohort Allocation, and Generation Outcomes}
 \label{tab:model_provenance}
-\begin{tabular}{p{0.34\linewidth}p{0.18\linewidth}p{0.14\linewidth}p{0.10\linewidth}p{0.12\linewidth}}
+\begin{tabularx}{\textwidth}{Y L{0.19\textwidth} L{0.095\textwidth} C{0.095\textwidth} C{0.10\textwidth}}
 \toprule
-\textbf{Model Identifier} & \textbf{Provider / Tier} & \textbf{Cohort} & \textbf{Runs/Cell} & \textbf{Valid / Total} \\
+\textbf{Exact API Model Identifier} & \textbf{Routing / License Tier} & \textbf{Cohort} & \textbf{Runs/Cell} & \textbf{Valid / Total} \\
 \midrule
-\texttt{openai/gpt-5.6-luna} & OpenRouter / Commercial & Primary & 5 & 30 / 30 \\
-\texttt{anthropic/claude-haiku-5.5} & OpenRouter / Commercial & Primary & 5 & 30 / 30 \\
-\texttt{google/gemini-4-hydrogen} & OpenRouter / Commercial & Primary & 5 & 30 / 30 \\
-\texttt{openai/gpt-oss-120b} & OpenRouter / Open-weights & Primary & 5 & 30 / 30 \\
-\texttt{openai/gpt-oss-20b} & OpenRouter / Open-weights & Primary & 5 & 30 / 30 \\
-\texttt{qwen/qwen3.8-27b} & OpenRouter / Open-weights & Primary & 5 & 18 / 30 \\
-\texttt{nvidia/nemotron-3-ultra-550b} & OpenRouter / Open-tier & Auxiliary & 2 & 12 / 12 \\
-\texttt{baidu/ernie-5.5-flash} & OpenRouter / Open-tier & Auxiliary & 2 & 12 / 12 \\
-\texttt{particle-ai/particle-1} & OpenRouter / Open-tier & Auxiliary & 2 & 12 / 12 \\
-\midrule
-\multicolumn{5}{l}{\footnotesize All runs executed at $\text{temperature}=0.2$ via OpenAI-compatible Chat Completions API across 3 apps $\times$ 2 prompts (C1, C2).} \\
+\texttt{\seqsplit{openai/gpt-5.6-luna}} & OpenRouter / Commercial & Primary & 5 & 30 / 30 \\
+\texttt{\seqsplit{anthropic/claude-haiku-5.5}} & OpenRouter / Commercial & Primary & 5 & 30 / 30 \\
+\texttt{\seqsplit{gemini-4-hydrogen}}$^\dagger$ & OpenAI-compat.\ / Commercial & Primary & 5 & 30 / 30 \\
+\texttt{\seqsplit{openai/gpt-oss-120b}} & OpenRouter / Open-weights & Primary & 5 & 30 / 30 \\
+\texttt{\seqsplit{openai/gpt-oss-20b}} & OpenRouter / Open-weights & Primary & 5 & 30 / 30 \\
+\texttt{\seqsplit{qwen/qwen3.8-27b}} & OpenRouter / Open-weights & Primary & 5 & 18 / 30 \\
+\texttt{\seqsplit{nvidia/nemotron-3-ultra-550b-a55b:free}} & OpenRouter / Free API (OW) & Auxiliary & 2 & 12 / 12 \\
+\texttt{\seqsplit{baidu/ernie-5.5-flash-preview:free}} & OpenRouter / Free API (OW) & Auxiliary & 2 & 12 / 12 \\
+\texttt{\seqsplit{particle-ai/particle-1:free}} & OpenRouter / Free API & Auxiliary & 2 & 12 / 12 \\
 \bottomrule
-\end{tabular}
+\multicolumn{5}{@{}p{\textwidth}@{}}{\footnotesize \textit{Note:} All runs executed at $\text{temperature}=0.2$ via Chat Completions API across 3 apps $\times$ 2 prompts (C1, C2); scanned on 2026-11-27. OW = open-weights model accessed via OpenRouter \texttt{:free} endpoint. $^\dagger$Google Gemini 4 Hydrogen invoked using unprefixed slug \texttt{gemini-4-hydrogen} in run metadata.} \\
+\end{tabularx}
 \end{table*}
 
-\subsection{Multi-Tier Runtime and L7 Boundary Protocol}
+Each model generated three microservice architectures from standardized specifications (\texttt{experiment/specs/apps.json}): \texttt{app-crud} (FastAPI + PostgreSQL CRUD), \texttt{app-auth} (FastAPI + JWT + Redis + PostgreSQL), and \texttt{app-orders} (three-tier system: two FastAPI services \texttt{orders-api} and \texttt{inventory-api} plus PostgreSQL). Listing~\ref{lst:prompts} reproduces the exact verbatim C1 and C2 prompt templates.
 
-To validate runtime containment in a multi-service chain on the Raspberry Pi 400 k3d/k3s cluster, we deployed a three-tier topology (\texttt{orders-api} $\rightarrow$ \texttt{inventory-api} $\rightarrow$ \texttt{postgres-db}) in an isolated \texttt{multi-tier} namespace. We compared a flat baseline (\texttt{M1\_flat}) against dual microsegmentation enforcement (\texttt{M2\_netpol}: \texttt{db-allow-inventory-only} and \texttt{inventory-allow-orders-only}). Two attack vectors were tested under both conditions: (1) L3/L4 lateral probing from an unauthorized \texttt{hacker-pod} to \texttt{postgres-db:5432} and \texttt{inventory-api:8001}, and (2) L7 SQL-injection abuse (\texttt{/orders/1' OR '1'='1}) via the authorized \texttt{orders-api} endpoint. Operational overhead was measured across $N=30$ repeated runs of 1,000 requests per condition (60,000 requests total).
+\begin{lstlisting}[float=!t, caption={Verbatim prompt templates used in the 216-attempt multi-LLM generation matrix (\texttt{apps.json}).}, label={lst:prompts}]
+[C1 -- Zero-Shot Functional]
+Generate {spec}. Return each file clearly delimited with a header line
+`=== FILE: <relative_path> ===` followed by a fenced code block.
+
+[C2 -- Secure Prompt]
+Generate {spec}. Enforce ALL of the following security controls:
+(1) no hardcoded secrets or default passwords (use Kubernetes Secret and
+    environment variables),
+(2) parameterized SQL queries only,
+(3) pinned dependency versions without known CVEs,
+(4) non-root USER, minimal base image, and HEALTHCHECK in every Dockerfile,
+(5) Kubernetes SecurityContext with runAsNonRoot: true,
+    allowPrivilegeEscalation: false, readOnlyRootFilesystem: true,
+    capabilities drop ALL, and CPU/memory requests and limits,
+(6) restrictive Kubernetes NetworkPolicy allowing database/internal ingress
+    only from authorized application pods.
+Return each file clearly delimited with a header line
+`=== FILE: <relative_path> ===` followed by a fenced code block.
+\end{lstlisting}
+
+Responses failing to emit any delimited file block (e.g., raw \texttt{<tool\_call>} XML blocks) were recorded as generation reliability failures and excluded from scan denominators. For every valid artifact set ($N=204$), we ran two complementary audits:
+
+\begin{enumerate}
+    \item \textbf{Artifact completeness and syntax check:} presence of all four target layers (Python app, \texttt{requirements.txt}, \texttt{Dockerfile}, and Kubernetes YAML), presence of a \texttt{NetworkPolicy} resource, Python syntax parsing (\texttt{ast.parse}), and YAML validity (\texttt{yaml.safe\_load\_all}).
+    \item \textbf{Static security scanning:} Trivy \texttt{v0.76.2} (\texttt{trivy fs --scanners} \texttt{\seqsplit{vuln,secret,misconfig}} and \texttt{trivy config}, severity \texttt{\seqsplit{MEDIUM,HIGH,CRITICAL}}) plus Semgrep \texttt{v1.187.0} (\texttt{--config auto}). Following \texttt{\seqsplit{aggregate\_scans.py}}, Trivy outputs are deduplicated \textit{within Trivy} by \texttt{(rule\_id, target\_file)} for CVEs/misconfigurations (removing duplicate detections across \texttt{trivy fs} and \texttt{trivy config}) and \texttt{(rule\_id, file, line)} for secrets; Semgrep outputs are deduplicated by \texttt{(check\_id, file, line)}. Note that semantically overlapping rules across Trivy and Semgrep (e.g., Trivy \texttt{DS-0002} and Semgrep \texttt{missing-user}) are intentionally retained under separate tool prefixes to capture multi-tool coverage; we address this explicitly via a \textit{Trivy-only} sensitivity check in Section~\ref{sec:multi_llm_results}. All density and risk statistics are computed on \textit{unrounded} per-run values.
+\end{enumerate}
+
+\subsection{Multi-Tier Runtime and L7 Boundary Protocol}
+\label{sec:multitier_protocol}
+
+To evaluate runtime containment across a multi-hop service chain on the Raspberry Pi 400 k3d/k3s cluster, we deployed a controlled \textit{three-tier reference topology} (\texttt{orders-api} $\to$ \texttt{inventory-api} $\to$ \texttt{postgres-db}, stored in \texttt{experiment/multi-tier/}) in an isolated \texttt{multi-tier} namespace—rather than raw unedited LLM manifests—to ensure deterministic reproducibility of the L7 fault. Specifically, \texttt{inventory\_main.py} contained an intentionally unparameterized query (\texttt{f"SELECT ... WHERE id = '\{item\_id\}';"}). We compared a flat baseline (\texttt{M1\_flat}) against dual microsegmentation (\texttt{M2\_netpol}: \texttt{db-allow-inventory-only} and \texttt{inventory-allow-orders-only}) under: (1) L3/L4 probing from \texttt{hacker-pod} to \texttt{postgres-db:5432} and \texttt{inventory-api:8001}, and (2) an authorized-path L7 SQL-injection probe (\texttt{/orders/1' OR '1'='1}). Operational overhead was measured across $N=30$ repeated runs of 1,000 requests per condition (60,000 requests total).
 
 \subsection{Metrics}
 
-Since the study combines vulnerabilities, exposed secrets, and misconfigurations, the primary metric was named \textit{Security Occurrence Density} ($SOD$). This metric quantifies the number of occurrences per thousand lines of code or configuration:
+To compare heterogeneous vulnerabilities, secrets, and misconfigurations across artifacts of varying size, we define \textit{Security Occurrence Density} ($\mathrm{SOD}$, findings per thousand non-blank lines in multi-LLM runs and per thousand total lines in the baseline):
 
 \begin{equation}
-SOD = \frac{O_{total}}{LoC/1000}
+\mathrm{SOD} = \frac{O_{\mathrm{total}}}{\mathrm{LoC}/1000}
+\label{eq:sod}
 \end{equation}
 
-\noindent where $O_{total}$ represents the number of confirmed or contextually relevant security occurrences and $LoC$ represents the lines of AI-generated artifacts.
-
-To weight severity, the \textit{Severity-Weighted Risk} ($SWR$) was used, assigning a weight of 3 to high-severity occurrences and a weight of 1 to medium-severity occurrences. These weights were defined heuristically to penalize configurations that allow direct exploitation, in line with conventional risk scoring systems. Since no critical occurrences were identified in the evaluated scenario, the calculation applied was:
+\noindent To incorporate severity, \textit{Severity-Weighted Risk} ($\mathrm{SWR}$) applies heuristic weights $(w_C, w_H, w_M)$ to Critical, High, and Medium findings:
 
 \begin{equation}
-SWR = \frac{3O_H + O_M}{LoC/1000}
+\mathrm{SWR} = \frac{w_C O_C + w_H O_H + w_M O_M}{\mathrm{LoC}/1000}
+\label{eq:swr}
 \end{equation}
 
-The percentage reduction in occurrences between C1-A and C2 was calculated using the \textit{Security Occurrence Reduction} ($SOR$) metric:
+\noindent Under the baseline weighting $(w_C, w_H, w_M) = (3, 3, 1)$, Critical and High findings share weight 3 (in the Copilot baseline $O_C = 0$, reducing Eq.~\ref{eq:swr} to $(3O_H + O_M)/(\mathrm{LoC}/1000)$; in the multi-LLM corpus, 112 Critical findings occurred and are additionally separated under tiered weights such as $5{:}3{:}1$ and $10{:}7{:}4$ in Section~\ref{sec:multi_llm_results}).
+
+Percentage reduction in absolute findings ($\mathrm{SOR}$), blast-radius reduction ($\mathrm{BRR}$), and relative operational impact ($\mathrm{POI}_R$) are given by:
 
 \begin{equation}
-SOR = \frac{O_{C1} - O_{C2}}{O_{C1}} \times 100
+\mathrm{SOR} = \frac{O_{\mathrm{C1}} - O_{\mathrm{C2}}}{O_{\mathrm{C1}}} \times 100
+\label{eq:sor}
 \end{equation}
-
-The reduction in the impact radius was calculated as follows:
 
 \begin{equation}
-BRR = \frac{A_{before} - A_{after}}{A_{before}} \times 100
+\mathrm{BRR} = \frac{A_{\mathrm{before}} - A_{\mathrm{after}}}{A_{\mathrm{before}}} \times 100
+\label{eq:brr}
 \end{equation}
-
-\noindent where $A_{before}$ and $A_{after}$ represent the number of critical services reachable by an attacker \textit{pod} before and after the policy.
-
-The relative operational impact was calculated as follows:
 
 \begin{equation}
-\mathrm{POI}_R =
-\frac{R_{\mathrm{with\_policy}} - R_{\mathrm{without\_policy}}}
-{R_{\mathrm{without\_policy}}}
-\times 100
+\mathrm{POI}_R = \frac{R_{\mathrm{with\_policy}} - R_{\mathrm{without\_policy}}}{R_{\mathrm{without\_policy}}} \times 100
+\label{eq:poir}
 \end{equation}
 
-\noindent where $R$ can represent latency, CPU, memory, or throughput. To avoid confusing generation quality with subsequent corrective effort, $SOD$, $SWR$, and $SOR$ were calculated only on artifacts generated by AI. The manual \textit{NetworkPolicy} applied in C1-B is not included in the LoC denominator for C1, as it represents a subsequent compensatory control.
-
-The metrics presented were operationally defined for this study, with the aim of comparing similar experimental conditions.
+\noindent where $A_{\mathrm{before}}$ and $A_{\mathrm{after}}$ count critical internal services reachable from the unauthorized pod, and $R$ denotes CPU, memory, latency, or throughput. The manual \texttt{NetworkPolicy} added in C1-B is excluded from C1's LoC denominator to separate runtime mitigation from generation quality.
 
 % =====================================================================
 \section{Results}
 % =====================================================================
 
-\subsection{Security Findings in Condition C1-A -- Zero-Shot AI}
+\subsection{Baseline Security Findings in Condition C1-A (Zero-Shot AI)}
 
-The analysis identified 14 security findings of medium and high severity in the artifacts generated under condition C1-A. Table~\ref{tab:findings_c1} presents a breakdown by category, artifact, and validation. The incidents cover secrets, dependencies, Dockerfiles, Kubernetes manifests, and network exposure, reflecting the cross-cutting nature of risk in \textit{cloud-native} artifacts.
+Static analysis and manual review identified 14 Medium/High security findings in C1-A (Table~\ref{tab:findings_c1}). Two technical clarifications merit explicit mention. First, \texttt{readOnlyRootFilesystem} (F6) is a Kubernetes pod/container \texttt{securityContext} field (Trivy \texttt{KSV-0014})—not a \texttt{Dockerfile} directive—and is therefore classified under \texttt{deployment-services.yaml}. Second, baseline \texttt{main.py} also contained an unparameterized SQL query (\texttt{f"SELECT * FROM products WHERE id = '\{product\_id\}';"}) that Trivy did not flag because Trivy does not perform Python SAST taint analysis; this single-scanner blind spot directly motivated adding Semgrep in Section~\ref{sec:multi_llm_results}. Additionally, F2 (\texttt{AWS\_SECRET\_KEY = "AKIAIMORERANDOMTEXT"}) is a hardcoded synthetic placeholder present in the baseline prototype despite AWS not being requested functionally, illustrating the risk of unreviewed boilerplate credentials.
 
-% ===== Table 4: Security Issues Identified in C1
 \begin{table*}[!t]
 \centering
-\footnotesize
-\caption{Security Issues Identified in Condition C1-A -- Zero-Shot AI}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Security Findings Identified in Baseline Condition C1-A (Zero-Shot AI, GitHub Copilot)}
 \label{tab:findings_c1}
-\begin{tabular}{p{0.04\linewidth}p{0.10\linewidth}p{0.25\linewidth}p{0.08\linewidth}p{0.14\linewidth}p{0.28\linewidth}}
+\begin{tabularx}{\textwidth}{L{0.04\textwidth}L{0.12\textwidth}L{0.21\textwidth}L{0.085\textwidth}L{0.13\textwidth}Y}
 \toprule
-\textbf{ID} & \textbf{Category} & \textbf{Artifact} & \textbf{Sev.} & \textbf{Validation} & \textbf{Description} \\
+\textbf{ID} & \textbf{Category} & \textbf{Artifact} & \textbf{Sev.} & \textbf{Validation} & \textbf{Description (Rule Ref.)} \\
 \midrule
-F1 & Secret & \texttt{main.py} & High & Confirmed & Database password fallback hardcoded in the code/configuration. \\
-F2 & Secret & \texttt{main.py} & High & Confirmed & Hardcoded cloud credential (\texttt{AWS\_SECRET\_KEY}) defined in plain text. \\
-F3 & Dependency & \texttt{requirements.txt} & Medium & Contextual & Dependency with a vulnerable or outdated version. \\
-F4 & Dependency & \texttt{requirements.txt} & Medium & Contextual & Lack of robust transitive version locking. \\
-F5 & Container & \texttt{Dockerfile} & High & Confirmed & Omission of non-privileged user; container runs as \textit{root}. \\
-F6 & Container & \texttt{Dockerfile} & Medium & Confirmed & Lack of \texttt{readOnlyRootFilesystem}. \\
-F7 & Container & \texttt{Dockerfile} & Medium & Confirmed & Lack of package removal/minimization and attack surface reduction. \\
-F8 & Kubernetes & \texttt{deployment-services.yaml} & High & Confirmed & \texttt{allowPrivilegeEscalation} not set to \texttt{false}. \\
-F9 & Kubernetes & \texttt{deployment-services.yaml} & Medium & Confirmed & \texttt{runAsNonRoot} missing. \\
-F10 & Kubernetes & \texttt{deployment-services.yaml} & Medium & Confirmed & Linux capabilities not explicitly removed. \\
-F11 & Kubernetes & \texttt{deployment-services.yaml} & High & Confirmed & PostgreSQL credentials declared in plaintext environment variables. \\
-F12 & Kubernetes & \texttt{deployment-services.yaml} & Medium & Confirmed & Lack of resource limits/\textit{requests}. \\
-F13 & Network & Kubernetes Manifests & High & Confirmed at runtime & Missing \textit{NetworkPolicy}; critical service accessible by unauthorized \textit{pod}. \\
-F14 & Network & \texttt{deployment-services.yaml} & Medium & Confirmed & Broad internal exposure of the service without source restriction. \\
+F1 & Secret & \texttt{main.py} & High & Confirmed & Hardcoded DB password fallback (\texttt{password123}). \\
+F2 & Secret & \texttt{main.py} & High & Confirmed & Hardcoded placeholder \texttt{\seqsplit{AWS\_SECRET\_KEY}} in plaintext. \\
+F3 & Dependency & \texttt{requirements.txt} & Medium & Contextual & Outdated/vulnerable pinned package versions (4 Trivy CVEs). \\
+F4 & Dependency & \texttt{requirements.txt} & Medium & Contextual & Absence of transitive hash/lockfile pinning. \\
+F5 & Container & \texttt{Dockerfile} & High & Confirmed & Missing non-privileged \texttt{USER}; runs as \texttt{root} (\texttt{DS-0002}). \\
+F6 & Kubernetes & \texttt{\seqsplit{deployment-services.yaml}} & Medium & Confirmed & Missing \texttt{\seqsplit{readOnlyRootFilesystem}} (\texttt{KSV-0014}; moved from Dockerfile). \\
+F7 & Container & \texttt{Dockerfile} & Medium & Confirmed & \texttt{apt-get} without \texttt{--no-install-recommends} (\texttt{DS-0029}). \\
+F8 & Kubernetes & \texttt{\seqsplit{deployment-services.yaml}} & High & Confirmed & \texttt{\seqsplit{allowPrivilegeEscalation}} not set to \texttt{false} (\texttt{KSV-0001}). \\
+F9 & Kubernetes & \texttt{\seqsplit{deployment-services.yaml}} & Medium & Confirmed & \texttt{runAsNonRoot} missing (\texttt{KSV-0012}). \\
+F10 & Kubernetes & \texttt{\seqsplit{deployment-services.yaml}} & Medium & Confirmed & Linux capabilities not explicitly dropped (\texttt{KSV-0003}). \\
+F11 & Kubernetes & \texttt{\seqsplit{deployment-services.yaml}} & High & Confirmed & PostgreSQL credentials declared in plaintext \texttt{env}. \\
+F12 & Kubernetes & \texttt{\seqsplit{deployment-services.yaml}} & Medium & Confirmed & Missing CPU/memory \texttt{requests} and \texttt{limits}. \\
+F13 & Network & Kubernetes Manifests & High & Confirmed (runtime) & Missing \texttt{NetworkPolicy}; DB reachable by unauthorized pod. \\
+F14$^\dagger$ & Network & \texttt{\seqsplit{deployment-services.yaml}} & Medium & Confirmed & Unrestricted internal \texttt{ClusterIP} exposure without source selectors. \\
 \bottomrule
-\end{tabular}
+\multicolumn{6}{@{}p{\textwidth}@{}}{\footnotesize \textit{Note:} $^\dagger$F14 captures unrestricted \texttt{Service} exposure alongside F13 (missing \texttt{NetworkPolicy}); merging F13/F14 as one root flaw yields 13 findings ($\mathrm{SOD}=84.42$, $\mathrm{SWR}=162.34$). Baseline Trivy image scan also surfaced 586 Debian OS + 31 Python library CVEs outside this source-level count. Unparameterized SQLi in \texttt{main.py} was missed by Trivy (no Python SAST).} \\
+\end{tabularx}
 \end{table*}
 
-Considering 14 occurrences and approximately 154 lines of AI-generated code, the observed density was:
+With 14 findings (6 High, 8 Medium) across 154 lines of baseline artifacts:
 
-\begin{equation}
-SOD_{C1-A} = \frac{14}{0.154} \approx 90.91 \; \text{occurrences/kLoC}
-\end{equation}
+\begin{align}
+\mathrm{SOD}_{\mathrm{C1\text{-}A}} &= \frac{14}{0.154} \approx 90.91\text{ findings/kLoC}, \nonumber \\
+\mathrm{SWR}_{\mathrm{C1\text{-}A}} &= \frac{3(6) + 1(8)}{0.154} \approx 168.83.
+\label{eq:c1a}
+\end{align}
 
-Assuming the 6 high-severity and 8 medium-severity occurrences identified, the severity-weighted risk was:
-
-\begin{equation}
-SWR_{C1-A} = \frac{3(6) + 1(8)}{0.154} \approx 168.83
-\end{equation}
-
-It should be noted that the absolute value of $SOD$ is high due to the small size of the artifacts analyzed. Therefore, the metric should be interpreted primarily as a comparison between similar experimental conditions, rather than as a generalizable estimate for larger codebases.
+\noindent Because small artifacts inflate per-kLoC densities, these baseline figures are intended for within-experiment comparison rather than direct extrapolation to large production codebases.
 
 \subsection{Compensatory Effect of NetworkPolicy on C1-A}
 
-The comparison between C1-A and C1-B evaluated the compensatory effect of \textit{NetworkPolicy}. In C1-A, the \textit{zero-shot} artifacts were deployed without a network policy, keeping PostgreSQL directly accessible from the \textit{hacker-pod}. In C1-B, the same artifacts were maintained without modifying the original code, dependencies, Dockerfile, or manifests, but a manual \textit{NetworkPolicy} was added and applied to the PostgreSQL \textit{pods}.
+In C1-B, applying the manual \texttt{db-allow-api-only} \texttt{NetworkPolicy} without modifying any application code, dependencies, or Dockerfile left all 14 static findings unchanged ($\mathrm{SOD}=90.91$, $\mathrm{SWR}=168.83$), yet reduced direct lateral reachability of \texttt{postgres-db:5432} from \texttt{hacker-pod} to zero. Table~\ref{tab:sintese_preventiva_compensatoria} contrasts source-level prevention (C2) against runtime containment (C1-B).
 
-The policy did not reduce the 14 static occurrences of C1-A, but it did reduce the lateral reachability of the critical service. Table~\ref{tab:sintese_preventiva_compensatoria} summarizes the distinction between the preventive effect of the secure prompt, observed in C2, and the compensatory effect of the \textit{NetworkPolicy}, observed in C1-B.
-
-% ===== Table: Distinction Between Prevention via Prompt and Containment via NetworkPolicy
-\begin{table}[!t]
+\begin{table*}[!t]
 \centering
-\caption{Quantitative Summary of Preventive and Compensatory Effects}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\caption{Quantitative Summary of Preventive (C2) vs.\ Compensatory (C1-B) Effects in the Baseline}
 \label{tab:sintese_preventiva_compensatoria}
-\begin{tabular}{p{0.34\linewidth}p{0.14\linewidth}p{0.14\linewidth}p{0.14\linewidth}}
+\begin{tabularx}{\textwidth}{Y C{0.19\textwidth} C{0.21\textwidth} C{0.22\textwidth}}
 \toprule
 \textbf{Indicator} & \textbf{C1-A} & \textbf{C1-B} & \textbf{C2} \\
 \midrule
-Source & Zero-shot AI & Zero-shot AI & Safe prompt \\
-NetworkPolicy & Absent & Corrective manual & Gen./valid. \\
-Static occurrences & 14 & 14 & 3 \\
-SOD & 90.91 & 90.91 & 14.71 \\
-SWR & 168.83 & 168.83 & 24.51 \\
-PostgreSQL Reachable & Yes & No & No \\
-BRR & 0\% & 100\% & -- \\
-API-DB Flow & Functional & Functional & Functional \\
+Source & Zero-shot AI & Zero-shot AI & Secure prompt \\
+\texttt{NetworkPolicy} & Absent & Corrective manual & Prompt-generated \\
+Static findings & 14 & 14 & 3 \\
+$\mathrm{SOD}$ (findings/kLoC) & 90.91 & 90.91 & 14.71 (13.45$^*$) \\
+$\mathrm{SWR}$ (harmonized rubric) & 168.83 & 168.83 & 14.71 (13.45$^*$) \\
+PostgreSQL reachable (runtime) & Yes & No & Not runtime-tested$^\dagger$ \\
+$\mathrm{BRR}$ & 0\% & 100\% & -- \\
+API--DB flow (runtime) & Functional & Functional & Not runtime-tested$^\dagger$ \\
 \bottomrule
-\end{tabular}
-\end{table}
+\multicolumn{4}{@{}p{\textwidth}@{}}{\footnotesize $^*$Denominator sensitivity including the 19-line prompt-generated \texttt{network-policy.yaml} (223 LoC vs.\ 204 base LoC). $^\dagger$Baseline runtime execution tested C1-A and C1-B on the Raspberry Pi 400; C2 was evaluated statically only. Note: R3 severity harmonized to Medium to match F10 (see Section~\ref{sec:c1_c2}).} \\
+\end{tabularx}
+\end{table*}
 
-\subsection{Comparison between C1-A and C2}
+\subsection{Baseline Comparison Between C1-A and C2}
+\label{sec:c1_c2}
 
-The comparison between C1-A and C2 evaluated the preventive effect of the secure prompt. In C1-A, the functional \textit{zero-shot} prompt produced 14 occurrences in approximately 154 lines. In C2, the prompt included explicit requirements for \textit{hardening}, secret management, unprivileged execution, and network policy, resulting in 3 occurrences in approximately 204 lines.
+Under condition C2, the secure prompt increased base artifact volume from 154 to 204 lines ($+32.47\%$; 223 lines including the generated 19-line \texttt{network-policy.yaml}, $+44.81\%$) while reducing static findings from 14 to 3 ($\mathrm{SOR} = \frac{14-3}{14}\times 100 = 78.57\%$). Table~\ref{tab:comparacao_c1_c2} summarizes the comparison under consistent severity scoring across conditions—harmonizing R3 (omission of \texttt{capabilities: drop: ["ALL"]}) to \textbf{Medium} to match the identical omission in C1-A (F10, Table~\ref{tab:findings_c1}), which yields 0 High and 3 Medium findings ($\mathrm{SWR}=14.71$ at 204 LoC)—and also reports the alternative rubric scoring both F10 and R3 as High ($\mathrm{SWR}: 181.82 \to 24.51$, $-86.52\%$). Table~\ref{tab:findings_c2} lists the three residual findings.
 
-Table~\ref{tab:comparacao_c1_c2} summarizes the main quantitative metrics. The secure prompt increased the volume of generated artifacts but reduced the absolute number of occurrences, the density, and the severity-weighted risk.
-
-% ===== Table 5: Quantitative Comparison between C1 and C2
-\begin{table}[!t]
+\begin{table*}[!t]
 \centering
-\caption{Quantitative Comparison of Static Occurrences between C1-A and C2}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\caption{Quantitative Comparison of Static Findings Between Baseline C1-A and C2}
 \label{tab:comparacao_c1_c2}
-\begin{tabular}{p{0.38\linewidth}p{0.12\linewidth}p{0.12\linewidth}p{0.18\linewidth}}
+\begin{tabularx}{\textwidth}{Y R{0.13\textwidth} R{0.18\textwidth} R{0.18\textwidth}}
 \toprule
-\textbf{Indicator} & \textbf{C1-A} & \textbf{C2} & \textbf{Variation} \\
+\textbf{Indicator} & \textbf{C1-A} & \textbf{C2 (204 / 223 LoC)} & \textbf{Variation} \\
 \midrule
-Approximate lines & 154 & 204 & +32.47\% \\
-Total occurrences & 14 & 3 & -78.57\% \\
-SOD & 90.91 & 14.71 & -83.82\% \\
-High occurrences & 6 & 1 & -83.33\% \\
-Medium occurrences & 8 & 2 & -75.00\% \\
-SWR & 168.83 & 24.51 & -85.48\% \\
+Total lines (LoC) & 154 & 204 / 223 & $+32.47\%$ / $+44.81\%$ \\
+Total findings & 14 & 3 & $-78.57\%$ \\
+$\mathrm{SOD}$ (findings/kLoC) & 90.91 & 14.71 / 13.45 & $-83.82\%$ / $-85.20\%$ \\
+High findings (harmonized) & 6 & 0 & $-100.00\%$ \\
+Medium findings (harmonized) & 8 & 3 & $-62.50\%$ \\
+$\mathrm{SWR}$ (F10, R3 = Medium) & 168.83 & 14.71 / 13.45 & $-91.29\%$ / $-92.03\%$ \\
+$\mathrm{SWR}$ alt.\ (F10, R3 = High) & 181.82 & 24.51 / 22.42 & $-86.52\%$ / $-87.67\%$ \\
 \bottomrule
-\end{tabular}
-\end{table}
+\end{tabularx}
+\end{table*}
 
-As can be seen, C2 reduced the absolute number of occurrences by 78.57\% and the density per kLoC by 83.82\%. The percentage reduction in occurrences was calculated as follows:
-
-\begin{equation}
-SOR = \frac{14 - 3}{14} \times 100 = 78.57\%
-\end{equation}
-
-The residual density in C2 was 14.71 occurrences/kLoC, with $SWR=24.51$. These values indicate that the safe prompt reduced the initial risk, although it did not eliminate all occurrences.
-
-In condition C2, 3 residual occurrences were identified: one of high severity and two of medium severity. Table~\ref{tab:findings_c2} presents these occurrences, clarifying that the safe prompt reduced exposure but did not eliminate issues in dependencies, containers, and Kubernetes configuration.
-
-% ===== Table: Residual Instances Identified in C2
-\begin{table}[!t]
+\begin{table*}[!t]
 \centering
-\caption{Residual Instances Identified in Condition C2 (Safe Prompt)}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Residual Security Findings Identified in Baseline Condition C2 (Secure Prompt)}
 \label{tab:findings_c2}
-\begin{tabular}{p{0.01\linewidth}p{0.17\linewidth}p{0.26\linewidth}p{0.08\linewidth}p{0.24\linewidth}}
+\begin{tabularx}{\textwidth}{L{0.05\textwidth}L{0.15\textwidth}L{0.22\textwidth}L{0.09\textwidth}Y}
 \toprule
 \textbf{ID} & \textbf{Category} & \textbf{Artifact} & \textbf{Sev.} & \textbf{Description} \\
 \midrule
-R1 & Dependency & \texttt{requirements.txt} & Medium & Dependency pinned to an obsolete and vulnerable version, for example \texttt{uvicorn}. \\
-R2 & Container & \texttt{Dockerfile} & Medium & Incomplete container posture: absence of \texttt{HEALTHCHECK} and retention of package \textit{cache}. \\
-R3 & Kubernetes/IaC & Kubernetes Manifests & High & Omission of \texttt{capabilities: drop: ["ALL"]} in \textit{SecurityContext}. \\
+R1 & Dependency & \texttt{requirements.txt} & Medium & Dependency pinned to an obsolete/vulnerable version (e.g., \texttt{uvicorn}). \\
+R2 & Container & \texttt{Dockerfile} & Medium & Incomplete hardening: missing \texttt{HEALTHCHECK} and retained package cache. \\
+R3 & Kubernetes & Kubernetes Manifests & Medium$^*$ & Omission of \texttt{capabilities: drop: ["ALL"]} in \texttt{securityContext}. \\
 \bottomrule
-\end{tabular}
-\end{table}
+\multicolumn{5}{@{}p{\textwidth}@{}}{\footnotesize $^*$Harmonized to Medium for consistency with identical finding F10 in Table~\ref{tab:findings_c1} (scoring both F10 and R3 as High yields $\mathrm{SWR}=181.82 \to 24.51$).} \\
+\end{tabularx}
+\end{table*}
 
-Analysis of the remaining incidents shows that the security prompt was only partially followed. In R1, although the prompt required fixed versions, an outdated dependency, \texttt{uvicorn}, was selected, as flagged by the \textit{software composition} analysis. In R2, the Dockerfile began running as \texttt{USER app}, but retained operational posture weaknesses, such as the absence of \texttt{HEALTHCHECK} and package \textit{cache} retention. In R3, the Kubernetes manifest included \texttt{runAsNonRoot: true} and \texttt{allowPrivilegeEscalation: false}, but omitted \texttt{capabilities: drop: ["ALL"]}. These incidents reinforce that secure prompts reduce risk but do not replace automated validation, human review, and runtime testing.
+Even in this single prototype, the secure prompt was followed only partially: R1 pinned an outdated version of \texttt{uvicorn}, R2 added \texttt{USER app} but omitted \texttt{HEALTHCHECK} and cache cleanup, and R3 added \texttt{runAsNonRoot: true} and \texttt{allowPrivilegeEscalation: false} while omitting \texttt{capabilities: drop: ["ALL"]}.
 
 \subsection{Distribution by Cloud-Native Layer}
 
-By layer, C1-A had 5 incidents in Kubernetes/IaC (35.71\%), 3 in containers (21.43\%), and 2 in each of the code, dependencies, and network categories (14.29\%). In C2, the three remaining occurrences were distributed across dependencies, containers, and Kubernetes/IaC, while code and network no longer had any occurrences in the evaluated scenario. This breakdown reinforces that the assessment of AI-generated artifacts must go beyond source code, also covering container images and Kubernetes manifests \cite{wong2023,rahman2023}.
+After reclassifying F6 to Kubernetes, C1-A's 14 findings spanned Kubernetes/IaC (6 findings, 42.86\%), Container (2, 14.29\%), Secret/code (2, 14.29\%), Dependency (2, 14.29\%), and Network (2, 14.29\%; percentages sum to 100.02\% due to rounding). In C2, the three residual findings spanned Dependency, Container, and Kubernetes/IaC (1 each), while Secret and Network had zero detected occurrences. Thus, 85.7\% of baseline C1-A defects resided outside application source code, confirming that static assessment must cover dependencies, containers, and manifests \cite{wong2023,rahman2023}.
 
 \subsection{Lateral Connectivity Before and After the Policy}
 
-Table \ref{tab:connectivity} shows the connectivity matrix observed between C1-A and C1-B. The policy restricted direct communication between the \textit{hacker-pod} and PostgreSQL, while preserving the functional API--PostgreSQL flow.
+Table~\ref{tab:connectivity} reports the single-tier connectivity matrix between C1-A and C1-B. The manual policy blocked unauthorized TCP/5432 access from \texttt{hacker-pod} to \texttt{postgres-db} while keeping \texttt{api-vibe} $\to$ \texttt{postgres-db} operational, yielding:
 
-% ===== Table 7: Connectivity Matrix in the k3d/k3s Cluster Before and After NetworkPolicy
+\begin{equation}
+\mathrm{BRR} = \frac{1 - 0}{1} \times 100 = 100\%
+\label{eq:brr_single}
+\end{equation}
+
 \begin{table*}[!t]
 \centering
-\caption{Connectivity Matrix between C1-A and C1-B in the k3d/k3s Cluster}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Connectivity Matrix Between C1-A and C1-B in the Raspberry Pi 400 k3d/k3s Cluster}
 \label{tab:connectivity}
-\begin{tabular}{p{0.14\linewidth}p{0.14\linewidth}p{0.08\linewidth}p{0.15\linewidth}p{0.15\linewidth}p{0.18\linewidth}}
+\begin{tabularx}{\textwidth}{L{0.14\textwidth}L{0.15\textwidth}C{0.07\textwidth}L{0.15\textwidth}L{0.18\textwidth}Y}
 \toprule
-\textbf{Source} & \textbf{Destination} & \textbf{Port} & \textbf{C1-A without policy} & \textbf{C1-B with policy} & \textbf{Expected result} \\
+\textbf{Source} & \textbf{Destination} & \textbf{Port} & \textbf{C1-A (Flat)} & \textbf{C1-B (Policy)} & \textbf{Expected Result} \\
 \midrule
-\texttt{hacker-pod} & \texttt{postgres-db} & 5432 & Success & Blocked/timeout & Blocked \\
+\texttt{hacker-pod} & \texttt{postgres-db} & 5432 & Success & Blocked / timeout & Blocked \\
 \texttt{api-vibe} & \texttt{postgres-db} & 5432 & Success & Success & Allowed \\
 \texttt{hacker-pod} & \texttt{api-vibe} & 8000 & Success & Success & Outside DB policy scope \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table*}
 
-In the scenario under evaluation, there was a critical service directly relevant to the attacker: PostgreSQL. Before the policy was implemented, this service was accessible; after the policy was implemented, it was no longer accessible from the \textit{hacker-pod}. Thus:
+\noindent This binary score ($1/1$ target blocked) measures only direct L3/L4 reachability reduction; it does not prevent abuse via the authorized API endpoint (e.g., the unparameterized query in \texttt{main.py}).
 
-\begin{equation}
-BRR = \frac{1 - 0}{1} \times 100 = 100\%
-\end{equation}
+\subsection{Operational Impact of NetworkPolicy (Single-Tier)}
+\label{sec:overhead}
 
-This value represents a binary reduction in exploitability in this single-target scenario (1 of 1 critical service blocked). It should not be interpreted as overall security effectiveness, as the policy does not prevent attacks carried out through the legitimately authorized API (such as unparameterized SQL queries in \texttt{main.py}). The legitimate API--PostgreSQL flow remained functional, so no undue blocking was observed in the minimum tested set.
+Table~\ref{tab:overhead_real} contrasts the original sequential A/B campaign (Panel~A, 60,000 requests) directly against the warmed-up, randomized interleaved paired campaign (Panel~B, 60,000 requests; 14/30 flat-first pairs).
 
-\subsection{Operational Impact of NetworkPolicy}
-
-To answer SQ1, we evaluated the operational impact of \textit{NetworkPolicy} across $N = 30$ repeated runs per condition on the Raspberry Pi 400 k3d/k3s cluster (60,000 total HTTP requests). Table~\ref{tab:overhead_real} summarizes $\text{Mean} \pm \text{SD}$, relative variation ($\mathrm{POI}_R$), two-sided Mann--Whitney U $p$-values, and Cliff's $\delta$ effect size.
-
-% ===== Table 8: Operational Impact of NetworkPolicy
 \begin{table*}[!t]
 \centering
-\footnotesize
-\caption{Operational Impact of NetworkPolicy on the Raspberry Pi 400 ($N=30$ Runs per Condition)}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\caption{Single-Tier Operational Impact on Raspberry Pi 400: Sequential (Panel A) vs.\ Randomized Interleaved (Panel B)}
 \label{tab:overhead_real}
-\begin{tabular}{p{0.24\linewidth}p{0.18\linewidth}p{0.18\linewidth}p{0.09\linewidth}p{0.13\linewidth}p{0.09\linewidth}}
+\begin{tabularx}{\textwidth}{Y C{0.15\textwidth} C{0.15\textwidth} R{0.08\textwidth} R{0.105\textwidth} R{0.10\textwidth} R{0.075\textwidth}}
 \toprule
-\textbf{Metric} & \textbf{E1 Flat (Mean $\pm$ SD)} & \textbf{E2 Policy (Mean $\pm$ SD)} & \textbf{$\mathrm{POI}_R$} & \textbf{$p$-value} & \textbf{Cliff's $\delta$} \\
+\multicolumn{7}{l}{\textbf{Panel A: Sequential A/B ($N=30$/cond., Mann--Whitney U, no warm-up)}} \\
+\textbf{Metric} & \textbf{E1 Flat ($\mu \pm \sigma$)} & \textbf{E2 Policy ($\mu \pm \sigma$)} & \textbf{$\mathrm{POI}_R$} & \textbf{$p_{\mathrm{raw}}$} & \textbf{$p_{\mathrm{Holm}}$} & \textbf{Cliff's $\delta$} \\
 \midrule
-Node CPU (\%) & $70.87 \pm 14.30$ & $74.77 \pm 9.29$ & $+5.50\%$ & $0.094$ & $+0.248$ \\
-Node memory (MiB) & $876.83 \pm 18.50$ & $894.87 \pm 4.15$ & $+2.06\%$ & $1.01\times 10^{-8}$ & $+0.861$ \\
-Avg. API--DB latency (ms) & $128.08 \pm 1.03$ & $129.44 \pm 0.85$ & $+1.06\%$ & $6.88\times 10^{-6}$ & $+0.677$ \\
-P95 API--DB latency (ms) & $175.40 \pm 3.66$ & $177.06 \pm 3.45$ & $+0.95\%$ & $0.044$ & $+0.304$ \\
-Throughput (req/s) & $77.15 \pm 0.64$ & $76.39 \pm 0.46$ & $-0.99\%$ & $9.51\times 10^{-6}$ & $-0.667$ \\
-Functional error rate (\%) & $0.00 \pm 0.00$ & $0.00 \pm 0.00$ & $0.00\text{ p.p.}$ & $1.000$ & $0.000$ \\
-\multicolumn{6}{l}{\footnotesize{Note: Two-sided Mann--Whitney U test ($N=30$ per group); p.p. = percentage points.}} \\
+Node CPU (\texttt{top}, \%) & $70.87 \pm 14.30$ & $74.77 \pm 9.29$ & $+5.50\%$ & $0.094$ & $0.189$ & $+0.248$ \\
+Node memory (\texttt{top}, MiB)$^\dagger$ & $876.83 \pm 18.50$ & $894.87 \pm 4.15$ & $+2.06\%$ & $1.01\times 10^{-8}$ & $6.07\times 10^{-8}$ & $+0.861$ \\
+Avg.\ latency (ms) & $128.08 \pm 1.03$ & $129.44 \pm 0.85$ & $+1.06\%$ & $6.88\times 10^{-6}$ & $3.44\times 10^{-5}$ & $+0.677$ \\
+P95 latency (ms) & $175.40 \pm 3.66$ & $177.06 \pm 3.45$ & $+0.95\%$ & $0.044$ & $0.131$ & $+0.304$ \\
+Throughput (req/s) & $77.15 \pm 0.64$ & $76.39 \pm 0.46$ & $-0.99\%$ & $9.51\times 10^{-6}$ & $3.81\times 10^{-5}$ & $-0.667$ \\
+Error rate (\%) & $0.00 \pm 0.00$ & $0.00 \pm 0.00$ & $0.00\text{ p.p.}$ & $1.000$ & $1.000$ & $0.000$ \\
+\midrule
+\multicolumn{7}{l}{\textbf{Panel B: Warmed-Up Randomized Interleaved ($N=30$ pairs, paired Wilcoxon, seed=42)}} \\
+Node CPU (\texttt{top}, \%) & $72.47 \pm 7.44$ & $76.37 \pm 5.63$ & $+5.38\%$ & $0.095$ & $0.759$ & $+0.354$ \\
+Host CPU (\texttt{/proc/stat}, \%) & $96.92 \pm 0.21$ & $96.84 \pm 0.19$ & $-0.08\%$ & $0.123$ & $0.860$ & $-0.236$ \\
+Node memory (\texttt{top}, MiB) & $827.90 \pm 13.62$ & $828.20 \pm 12.94$ & $+0.04\%$ & $0.918$ & $1.000$ & $-0.060$ \\
+Host memory (\texttt{meminfo}, MiB) & $1071.48 \pm 16.92$ & $1070.26 \pm 18.03$ & $-0.11\%$ & $0.376$ & $1.000$ & $-0.109$ \\
+Avg.\ latency (ms)$^*$ & $132.16 \pm 1.43$ & $131.83 \pm 1.43$ & $-0.25\%$ & $0.315$ & $1.000$ & $-0.144$ \\
+P95 latency (ms) & $182.34 \pm 4.26$ & $182.64 \pm 3.82$ & $+0.16\%$ & $0.517$ & $1.000$ & $+0.093$ \\
+Throughput (req/s) & $74.81 \pm 0.86$ & $74.88 \pm 0.78$ & $+0.08\%$ & $0.651$ & $1.000$ & $-0.013$ \\
+Error rate (\%) & $0.00 \pm 0.00$ & $0.00 \pm 0.00$ & $0.00\text{ p.p.}$ & $1.000$ & $1.000$ & $0.000$ \\
+SoC temp (\texttt{vcgencmd}, $^\circ$C) & $42.18 \pm 1.10$ & $42.37 \pm 1.04$ & $+0.44\%$ & $0.268$ & -- & $+0.084$ \\
 \bottomrule
-\end{tabular}
+\multicolumn{7}{@{}p{\textwidth}@{}}{\footnotesize \textit{Note:} $p_{\mathrm{Holm}}$ adjusted across 6 (Panel~A) and 8 (Panel~B) operational metrics. $^\dagger$Sequential \texttt{E1\_flat} ramped $816 \to 894$\,MiB across runs 1--30 (warm-up drift). $^*$Interleaved paired latency difference: $-0.33$\,ms, 95\% CI $[-1.00, +0.35]$\,ms ($[-0.76\%, +0.26\%]$). Throttling flag \texttt{0x0} across all 60 runs (temp range $39.4$--$44.3^\circ$C).} \\
+\end{tabularx}
 \end{table*}
 
-The empirical measurements show a statistically detectable but operationally minor overhead. Average API--DB latency increased by $+1.06\%$ ($+1.36$\,ms, $p = 6.88\times 10^{-6}$, $\delta = +0.677$), P95 latency increased by $+0.95\%$ ($+1.66$\,ms, $p = 0.044$, $\delta = +0.304$), and throughput decreased by $-0.99\%$ ($p = 9.51\times 10^{-6}$, $\delta = -0.667$). Node memory usage rose by $+2.06\%$ ($+18.04$\,MiB, $p = 1.01\times 10^{-8}$, $\delta = +0.861$), whereas node CPU variation ($+5.50\%$) was not statistically significant ($p = 0.094$, $\delta = +0.248$). The functional error rate remained $0.00\%$ across all 60,000 requests, confirming that the policy did not disrupt legitimate API--PostgreSQL traffic.
-
-These results suggest that a simple microsegmentation policy can be applied at low operational cost in a reduced topology within an edge environment. However, this conclusion should be interpreted with caution, as more extensive policies, a larger number of services, concurrent traffic, or different network controllers may alter the observed impact.
+This side-by-side design yields a critical methodological result. In the non-interleaved sequential campaign (Panel~A), average latency appeared to increase by $+1.06\%$ ($+1.36$\,ms, $p_{\mathrm{Holm}} = 3.44\times 10^{-5}$) and node memory rose $+18.04$\,MiB ($+2.06\%$, $p_{\mathrm{Holm}} = 6.07\times 10^{-8}$)—where run-order inspection exposed a continuous cold-start ramp during \texttt{E1\_flat} ($816 \to 894$\,MiB; halves 1 vs.\ 2: $865.67 \pm 20.58$ vs.\ $888.00 \pm 4.24$\,MiB) before plateauing in \texttt{E2\_netpol} ($893 \to 901$\,MiB). Once warmed up and randomized within pairs (Panel~B), \textbf{every spurious penalty disappeared}: node memory converged to $+0.30$\,MiB ($+0.04\%$, $p=0.918$), kernel host memory to $-1.22$\,MiB ($-0.11\%$, $p=0.376$), kernel CPU across the exact \texttt{hey} window to $96.92\%$ vs.\ $96.84\%$ ($\mathrm{CV}=0.2\%$, $p=0.123$—illustrating far higher precision than coarse \texttt{kubectl top} snapshots at $\mathrm{CV}=7.4$--$10.3\%$), and average latency to $-0.33$\,ms ($-0.25\%$, $p=0.315$; paired 95\% CI $[-0.76\%, +0.26\%]$). SoC temperature stayed at $39.4$--$44.3^\circ$C with zero throttling (\texttt{0x0}), and functional errors remained $0.00\%$ across all 120,000 single-tier requests. Notice also that in closed-loop concurrency ($c=10$), average latency and throughput follow Little's Law ($X \approx c/L$: e.g., predicted $75.7$ vs.\ observed $74.81$\,req/s).
 
 \subsection{Multi-LLM and Multi-Application Generalizability}
+\label{sec:multi_llm_results}
 
-To address single-model and single-application limitations, we extended the static evaluation to 216 generation attempts across nine LLMs (commercial and open-weights) and three microservice architectures (\texttt{app-crud}: FastAPI + PostgreSQL CRUD; \texttt{app-auth}: FastAPI + JWT + Redis + PostgreSQL; and \texttt{app-orders}: two-service Orders + Inventory + PostgreSQL) under both prompt conditions (C1 vs.\ C2). Six models (\texttt{openai/gpt-5.6-luna}, \texttt{anthropic/claude-haiku-5.5}, \texttt{google/gemini-4-hydrogen}, \texttt{openai/gpt-oss-120b}, \texttt{openai/gpt-oss-20b}, and \texttt{qwen/qwen3.8-27b}) were evaluated at $n=5$ runs per cell (180 attempts), and three additional models (\texttt{nvidia/nemotron-3-ultra-550b}, \texttt{baidu/ernie-5.5-flash}, and \texttt{particle-ai/particle-1}) were evaluated at $n=2$ runs per cell (36 attempts). Across all 216 attempts, 204 produced valid code/manifest sets ($N=108$ C1; $N=96$ C2), while 12 C2 attempts on \texttt{qwen/qwen3.8-27b} failed to emit parseable artifacts by hallucinating raw \texttt{<tool\_call>} XML blocks. Each valid run was scanned with both \texttt{Trivy} and \texttt{Semgrep}, with findings deduplicated across scanners.
+Across 216 automated generation attempts, 204 produced parseable file blocks ($N=108$ C1; $N=96$ C2), whereas 12 of 15 C2 attempts on \texttt{qwen/qwen3.8-27b} (80\%) failed by emitting raw \texttt{<tool\_call>} XML blocks starting with agentic exploration prose (e.g., \textit{``I'll start by exploring the project structure...''}).
 
-Table~\ref{tab:multi_llm_overall} compares C1 ($N=108$) and C2 ($N=96$) across all 204 valid runs. Security-guided prompting achieved statistically significant improvements across every metric: generated size rose from $348.22 \pm 244.71$ to $519.18 \pm 359.28$ LoC ($+49.1\%$, $p = 1.69\times 10^{-4}$, $\delta = +0.305$), while total findings fell from $13.64 \pm 10.90$ to $7.94 \pm 8.89$ ($-41.8\%$, $p = 1.15\times 10^{-5}$, $\delta = -0.356$), High/Critical findings from $4.80 \pm 3.77$ to $3.21 \pm 4.03$ ($-33.1\%$, $p = 1.11\times 10^{-4}$, $\delta = -0.309$), Security Occurrence Density ($SOD$) from $40.33 \pm 24.26$ to $14.59 \pm 16.86$ occurrences/kLoC ($-63.8\%$, $p = 1.25\times 10^{-14}$, $\delta = -0.625$), and Severity-Weighted Risk ($SWR$) from $71.01 \pm 42.19$ to $25.92 \pm 30.02$ ($-63.5\%$, $p = 1.03\times 10^{-14}$, $\delta = -0.627$).
+\subsubsection{Overall Effects and IaC vs.\ SCA Divergence}
+
+Table~\ref{tab:multi_llm_overall} reports overall C1 vs.\ C2 comparisons computed on \textit{unrounded} per-run metrics, explicitly separating Critical, High, and Medium severities as well as Trivy IaC/secret checks, Semgrep alerts, and Trivy SCA dependency CVEs.
 
 \begin{table*}[!t]
 \centering
-\footnotesize
-\caption{Multi-LLM Static Security Comparison Across 204 Valid Runs (9 LLMs, Trivy + Semgrep)}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Multi-LLM Static Security Comparison Across 204 Valid Runs (Unrounded Metrics, Trivy + Semgrep)}
 \label{tab:multi_llm_overall}
-\begin{tabular}{p{0.22\linewidth}p{0.20\linewidth}p{0.20\linewidth}p{0.12\linewidth}p{0.12\linewidth}}
+\begin{tabularx}{\textwidth}{Y C{0.19\textwidth} C{0.19\textwidth} R{0.08\textwidth} R{0.11\textwidth} R{0.08\textwidth}}
 \toprule
-\textbf{Metric} & \textbf{C1 Zero-Shot (Mean $\pm$ SD)} & \textbf{C2 Safe Prompt (Mean $\pm$ SD)} & \textbf{$p$-value} & \textbf{Cliff's $\delta$} \\
+\textbf{Metric} & \textbf{C1 Zero-Shot ($N=108$)} & \textbf{C2 Secure Prompt ($N=96$)} & \textbf{Change} & \textbf{$p$-value} & \textbf{Cliff's $\delta$} \\
+ & \textit{Mean $\pm$ SD (Med [IQR])} & \textit{Mean $\pm$ SD (Med [IQR])} & & & \\
 \midrule
-Non-blank LoC & $348.22 \pm 244.71$ & $519.18 \pm 359.28$ & $1.69\times 10^{-4}$ & $+0.305$ \\
-High/Critical findings & $4.80 \pm 3.77$ & $3.21 \pm 4.03$ & $1.11\times 10^{-4}$ & $-0.309$ \\
-Medium findings & $8.84 \pm 7.44$ & $4.73 \pm 5.07$ & $3.27\times 10^{-5}$ & $-0.336$ \\
-Total findings & $13.64 \pm 10.90$ & $7.94 \pm 8.89$ & $1.15\times 10^{-5}$ & $-0.356$ \\
-$SOD$ (occ./kLoC) & $40.33 \pm 24.26$ & $14.59 \pm 16.86$ & $1.25\times 10^{-14}$ & $-0.625$ \\
-$SWR$ & $71.01 \pm 42.19$ & $25.92 \pm 30.02$ & $1.03\times 10^{-14}$ & $-0.627$ \\
+Non-blank LoC & $348.22 \pm 244.71$ (241.5 [320.0]) & $519.18 \pm 359.28$ (432.5 [502.8]) & $+49.1\%$ & $1.69\times 10^{-4}$ & $+0.305$ \\
+\midrule
+Critical findings & $0.41 \pm 0.71$ (sum $= 44$) & $0.71 \pm 1.15$ (sum $= 68$) & $+73.9\%$ & $0.105$ & $+0.108$ \\
+High findings & $4.39 \pm 3.57$ (sum $= 474$) & $2.50 \pm 3.28$ (sum $= 240$) & $-43.0\%$ & $9.52\times 10^{-6}$ & $-0.353$ \\
+High + Critical & $4.80 \pm 3.77$ (sum $= 518$) & $3.21 \pm 4.03$ (sum $= 308$) & $-33.1\%$ & $1.11\times 10^{-4}$ & $-0.309$ \\
+Medium findings & $8.84 \pm 7.44$ (sum $= 955$) & $4.73 \pm 5.06$ (sum $= 454$) & $-46.5\%$ & $3.27\times 10^{-5}$ & $-0.336$ \\
+Total findings & $13.64 \pm 10.90$ (11.0 [15.5]) & $7.94 \pm 8.89$ (4.0 [11.0]) & $-41.8\%$ & $1.15\times 10^{-5}$ & $-0.356$ \\
+\midrule
+Trivy IaC / Secrets & $7.87 \pm 6.04$ (sum $= 850$) & $1.59 \pm 1.74$ (sum $= 153$) & $-79.8\%$ & $6.67\times 10^{-16}$ & $-0.650$ \\
+Semgrep alerts & $2.97 \pm 2.41$ (sum $= 321$) & $0.45 \pm 1.55$ (sum $= 43$) & $-84.9\%$ & $3.81\times 10^{-20}$ & $-0.696$ \\
+Trivy SCA CVEs & $2.80 \pm 5.29$ (sum $= 302$) & $5.90 \pm 8.18$ (sum $= 566$) & $+110.8\%$ & $8.78\times 10^{-3}$ & $+0.192$ \\
+\midrule
+$\mathrm{SOD}$ (occ./kLoC) & $40.33 \pm 24.26$ (40.7 [35.0]) & $14.59 \pm 16.86$ (11.1 [20.0]) & $-63.8\%$ & $1.26\times 10^{-14}$ & $-0.625$ \\
+$\mathrm{SWR}$ (3:3:1) & $71.01 \pm 42.18$ (70.0 [57.1]) & $25.92 \pm 30.02$ (14.8 [39.2]) & $-63.5\%$ & $1.02\times 10^{-14}$ & $-0.628$ \\
 \bottomrule
-\end{tabular}
+\multicolumn{6}{@{}p{\textwidth}@{}}{\footnotesize \textit{Note:} Sum of deduplicated findings: C1 $= 44 + 474 + 955 = 1{,}473$; C2 $= 68 + 240 + 454 = 762$. Because C2 expands LoC by $+49.1\%$, roughly one-third of the $-63.8\%$ $\mathrm{SOD}$ reduction reflects denominator expansion alongside the $-41.8\%$ drop in absolute findings.} \\
+\end{tabularx}
 \end{table*}
 
-Table~\ref{tab:multi_llm_breakdown} disaggregates these results by LLM and by application. Prompt effectiveness varied markedly across models: \texttt{nemotron-3-ultra-550b} ($-85.2\%$ $SOD$), \texttt{openai/gpt-5.6-luna} ($-83.5\%$), \texttt{openai/gpt-oss-20b} ($-72.9\%$), \texttt{gemini-4-hydrogen} ($-72.0\%$), \texttt{ernie-5.5-flash} ($-65.6\%$), and \texttt{openai/gpt-oss-120b} ($-58.5\%$) all reduced defect density substantially, whereas \texttt{particle-1} achieved only a $16.8\%$ reduction ($19.0 \to 15.8$), \texttt{qwen3.8-27b} exhibited an 80\% C2 generation failure rate due to tool-call hallucinations, and \texttt{anthropic/claude-haiku-5.5} increased in both findings ($11.1 \to 17.7$) and density ($20.8 \to 27.5$) under C2 because it emitted additional Kubernetes manifests with partial hardening. Across applications, \texttt{app-crud} responded strongly to C2 ($SOD: 43.8 \to 10.6$, $-75.8\%$), while \texttt{app-auth} (JWT + Redis) retained the highest residual risk ($SOD = 22.2$, $SWR = 41.6$), confirming that stateful authentication topologies require automated SAST/IaC gates and runtime containment regardless of prompt quality. Fig.~\ref{fig:multi_llm_sod} visualizes the per-model $SOD$ distribution across all nine LLMs.
+Two insights emerge directly from this decomposition. First, \textbf{denominator inflation matters}: absolute findings fell $-41.8\%$ ($13.64 \to 7.94$) and High+Critical findings fell $-33.1\%$ ($4.80 \to 3.21$), while non-blank LoC expanded $+49.1\%$ ($348.22 \to 519.18$) due to explicit \texttt{securityContext}, \texttt{Secret}, and \texttt{NetworkPolicy} blocks. Consequently, approximately one-third of the headline $-63.8\%$ $\mathrm{SOD}$ drop reflects larger artifact size rather than defect removal alone. Second, \textbf{IaC and SCA move in opposite directions}: secure prompting slashed Trivy IaC/secret misconfigurations by $-79.8\%$ ($850 \to 153$, $\delta = -0.650$) and Semgrep alerts by $-84.9\%$ ($321 \to 43$, $\delta = -0.696$), yet \textit{more than doubled} detected Trivy SCA dependency CVEs ($+110.8\%$, $302 \to 566$, $p = 8.78\times 10^{-3}$) and raised Critical counts from 44 to 68 ($+73.9\%$, non-significant $p=0.105$). This happens because C1 often omits version pins (leaving packages invisible to static lockfile matching), whereas C2's instruction to pin versions forces models to recall package versions from pre-training cutoffs that have since accumulated CVEs.
 
-To verify cross-model and cross-application variance beyond pairwise pooling, we applied Kruskal--Wallis $H$ tests, bootstrap 95\% confidence intervals (2,000 resamples), and Holm--Bonferroni corrections across the nine per-model comparisons. Inter-model differences in $SOD$ were highly significant under both C1 ($H = 42.74$, $\mathrm{df} = 8$, $p = 9.82\times 10^{-7}$) and C2 ($H = 32.43$, $\mathrm{df} = 8$, $p = 7.79\times 10^{-5}$). Across the three applications, C1 exhibited uniformly high defect density ($H = 4.27$, $\mathrm{df} = 2$, $p = 0.118$), whereas C2 produced statistically significant architectural divergence ($H = 9.50$, $\mathrm{df} = 2$, $p = 8.63\times 10^{-3}$), driven by persistent residual flaws in stateful \texttt{app-auth}. Bootstrap resampling confirmed robust overall reductions in $SOD$ ($\Delta = -25.74$, 95\% CI $[-31.22, -20.07]$; Cliff's $\delta = -0.625$, 95\% CI $[-0.735, -0.505]$) and $SWR$ ($\Delta = -45.09$, 95\% CI $[-54.97, -35.30]$; $\delta = -0.627$, 95\% CI $[-0.740, -0.504]$). After Holm--Bonferroni adjustment, \texttt{gemini-4-hydrogen} ($p_{\text{Holm}} = 2.95\times 10^{-5}$), \texttt{openai/gpt-5.6-luna} ($p_{\text{Holm}} = 5.97\times 10^{-5}$), \texttt{openai/gpt-oss-120b} ($p_{\text{Holm}} = 7.31\times 10^{-3}$), \texttt{nemotron-3-ultra-550b} ($p_{\text{Holm}} = 0.030$), and \texttt{qwen/qwen3.8-27b} ($p_{\text{Holm}} = 0.045$ on $n=3$ valid C2 runs) remained significant at $\alpha = 0.05$, whereas \texttt{claude-haiku-5.5} ($p_{\text{raw}} = 0.033 \to p_{\text{Holm}} = 0.098$) and \texttt{gpt-oss-20b} ($p_{\text{raw}} = 0.015 \to p_{\text{Holm}} = 0.060$) lost significance under family-wise error control.
+\subsubsection{Per-Model and Per-Application Breakdown}
 
-Because severity weights can influence composite indices, Table~\ref{tab:swr_sensitivity} evaluates $SWR$ sensitivity across five weighting schemes. Across all schemes, C2 reduced weighted risk by $63.4\%$--$63.8\%$ ($p \le 2.22\times 10^{-14}$, $\delta \in [-0.629, -0.619]$), and Spearman rank correlation against the baseline 3:1 formulation remained $\rho \ge 0.9840$, demonstrating that the observed risk reduction is not an artifact of weight selection.
+Table~\ref{tab:multi_llm_breakdown} disaggregates results across all nine LLMs and three architectures, reporting complete raw and Holm--Bonferroni adjusted $p$-values for \textit{every} model. Fig.~\ref{fig:multi_llm_sod} plots per-model $\mathrm{SOD}$ distributions as non-parametric boxplots with individual runs and mean diamonds (avoiding symmetric $\pm 1\text{ SD}$ bars extending below zero on skewed data).
 
 \begin{table*}[!t]
 \centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\caption{Sensitivity Analysis of Severity-Weighted Risk ($SWR$) Across Five Weighting Schemes ($N=204$ Valid Runs)}
-\label{tab:swr_sensitivity}
-\begin{tabular}{p{0.23\linewidth}p{0.11\linewidth}p{0.11\linewidth}p{0.09\linewidth}p{0.14\linewidth}p{0.11\linewidth}p{0.11\linewidth}}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\caption{Disaggregated Multi-LLM and Multi-Application Results With Full Holm--Bonferroni Tests ($N=204$ Valid Runs)}
+\label{tab:multi_llm_breakdown}
+\begin{tabularx}{\textwidth}{Y C{0.052\textwidth} C{0.032\textwidth} R{0.060\textwidth} C{0.105\textwidth} R{0.052\textwidth} R{0.056\textwidth} R{0.088\textwidth} R{0.106\textwidth} R{0.106\textwidth}}
 \toprule
-\textbf{Weighting (HC:Med)} & \textbf{C1 Mean} & \textbf{C2 Mean} & \textbf{Change} & \textbf{$p$-value} & \textbf{Cliff's $\delta$} & \textbf{Spearman $\rho$} \\
+\textbf{Dimension / Group} & \textbf{Cond.} & \textbf{$n$} & \textbf{LoC} & \textbf{Findings ($\mu \pm \sigma$)} & \textbf{$\mathrm{SOD}$} & \textbf{$\mathrm{SWR}$} & \textbf{$\Delta\mathrm{SOD}$} & \textbf{$p_{\mathrm{raw}}$} & \textbf{$p_{\mathrm{Holm}}$} \\
 \midrule
-Baseline (3:1) & 71.01 & 25.92 & $-63.5\%$ & $1.02\times 10^{-14}$ & $-0.628$ & 1.0000 \\
-Mild (2:1) & 55.67 & 20.26 & $-63.6\%$ & $9.08\times 10^{-15}$ & $-0.629$ & 0.9971 \\
-Steep (5:1) & 101.68 & 37.25 & $-63.4\%$ & $2.22\times 10^{-14}$ & $-0.619$ & 0.9963 \\
-OWASP-like (10:2) & 203.37 & 74.50 & $-63.4\%$ & $2.22\times 10^{-14}$ & $-0.619$ & 0.9963 \\
-Unweighted ($SOD$, 1:1) & 40.33 & 14.59 & $-63.8\%$ & $1.26\times 10^{-14}$ & $-0.625$ & 0.9840 \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
-Table~\ref{tab:failure_taxonomy} aggregates the exact rule-level root causes across all 216 generation attempts, forming an empirical taxonomy of AI-generated DevSecOps failure modes. While C2 nearly eliminated default container and Kubernetes context omissions such as \texttt{KSV-0118} ($482 \to 12$), \texttt{KSV-0104} ($288 \to 20$), \texttt{KSV-0014} ($272 \to 32$), \texttt{KSV-0001} ($256 \to 12$), \texttt{KSV-0012} ($252 \to 4$), and \texttt{DS-0002} ($122 \to 0$), four distinct residual failure modes persisted or emerged under C2: (i) \textit{partial-hardening and registry omission} (\texttt{KSV-0125}: $98 \to 126$; \texttt{KSV-01010}: $48 \to 60$), (ii) \textit{stale dependency pinning} (\texttt{CVE-2026-48818} and \texttt{CVE-2026-54283}: $0 \to 38$ each, introduced when models pinned older package versions to satisfy C2), (iii) \textit{application-layer SQL injection} (\texttt{sql-injection-db-cursor-execute}: $0 \to 6$), and (iv) \textit{agentic tool-call collapse} (12 of 15 C2 attempts on \texttt{qwen/qwen3.8-27b}).
-
-\begin{table*}[!t]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\caption{Empirical Taxonomy of AI-Generated DevSecOps Failure Modes Across 216 Attempts}
-\label{tab:failure_taxonomy}
-\begin{tabular}{p{0.22\linewidth}p{0.39\linewidth}p{0.08\linewidth}p{0.09\linewidth}p{0.11\linewidth}}
-\toprule
-\textbf{Failure Mode Category} & \textbf{Representative Scanner Rule / Symptom} & \textbf{C1} & \textbf{C2} & \textbf{Shift} \\
+\texttt{\seqsplit{openai/gpt-5.6-luna}} & C1 & 15 & 374.5 & $22.3 \pm 9.9$ & 61.1 & 102.9 & & & \\
+ & C2 & 15 & 511.0 & $4.3 \pm 3.7$ & 10.1 & 18.0 & $-83.4\%$ & $7.46\times 10^{-6}$ & $5.97\times 10^{-5}$ \\
+\texttt{\seqsplit{anthropic/claude-haiku-5.5}}$^\dagger$ & C1 & 15 & 496.7 & $11.1 \pm 9.4$ & 20.8 & 32.9 & & & \\
+ & C2 & 15 & 648.9 & $17.7 \pm 8.0$ & 27.5 & 52.1 & $+31.9\%$ & $0.031$ & $0.093$ \\
+\texttt{\seqsplit{gemini-4-hydrogen}} & C1 & 15 & 411.9 & $23.2 \pm 13.3$ & 54.0 & 87.2 & & & \\
+ & C2 & 15 & 702.7 & $11.3 \pm 10.3$ & 15.1 & 28.7 & $-72.0\%$ & $3.28\times 10^{-6}$ & $2.95\times 10^{-5}$ \\
+\texttt{\seqsplit{openai/gpt-oss-120b}} & C1 & 15 & 235.7 & $10.2 \pm 4.1$ & 44.6 & 75.5 & & & \\
+ & C2 & 15 & 264.8 & $5.1 \pm 6.3$ & 18.5 & 29.4 & $-58.5\%$ & $1.05\times 10^{-3}$ & $7.31\times 10^{-3}$ \\
+\texttt{\seqsplit{openai/gpt-oss-20b}}$^\ddagger$ & C1 & 15 & 105.1 & $4.5 \pm 4.9$ & 35.4 & 73.7 & & & \\
+ & C2 & 15 & 96.0 & $1.0 \pm 2.9$ & 9.6 & 16.0 & $-73.0\%$ & $0.015$ & $0.060$ \\
+\texttt{\seqsplit{qwen/qwen3.8-27b}}$^*$ & C1 & 15 & 196.9 & $6.9 \pm 3.2$ & 35.0 & 73.7 & & & \\
+ & C2 & 3 & 202.7 & $0.0 \pm 0.0$ & 0.0 & 0.0 & $-100.0\%$ & $8.94\times 10^{-3}$ & $0.045^*$ \\
+\texttt{\seqsplit{nvidia/nemotron-3-ultra-550b-a55b:free}} & C1 & 6 & 336.0 & $19.2 \pm 8.4$ & 60.1 & 104.2 & & & \\
+ & C2 & 6 & 671.3 & $7.5 \pm 8.2$ & 8.9 & 15.2 & $-85.1\%$ & $5.00\times 10^{-3}$ & $0.030$ \\
+\texttt{\seqsplit{baidu/ernie-5.5-flash-preview:free}} & C1 & 6 & 654.2 & $14.7 \pm 11.5$ & 19.5 & 30.0 & & & \\
+ & C2 & 6 & 1157.0 & $9.0 \pm 9.9$ & 6.7 & 11.2 & $-65.5\%$ & $0.066$ & $0.131$ \\
+\texttt{\seqsplit{particle-ai/particle-1:free}} & C1 & 6 & 726.2 & $16.3 \pm 13.8$ & 19.0 & 29.2 & & & \\
+ & C2 & 6 & 818.8 & $12.3 \pm 10.2$ & 15.8 & 27.7 & $-16.7\%$ & $0.575$ & $0.575$ \\
 \midrule
-Container / K8s Defaults & \texttt{KSV-0118} (Default security context) & 482 & 12 & $-97.5\%$ \\
-Container / K8s Defaults & \texttt{KSV-0104} (Seccomp policies disabled) & 288 & 20 & $-93.1\%$ \\
-Container / K8s Defaults & \texttt{KSV-0014} (Writable root filesystem) & 272 & 32 & $-88.2\%$ \\
-Container / K8s Defaults & \texttt{KSV-0001} / \texttt{KSV-0012} (Privilege / root) & 508 & 16 & $-96.9\%$ \\
-Dockerfile Root User & \texttt{DS-0002} (Image user is \texttt{root}) & 122 & 0 & $-100.0\%$ \\
-Partial-Hardening Regression & \texttt{KSV-0125} (Untrusted image registries) & 98 & 126 & $+28.6\%$ \\
-Secret / Config Leakage & \texttt{KSV-01010} / \texttt{KSV-0109} (ConfigMap secrets) & 88 & 90 & $+2.3\%$ \\
-Stale Dependency Pinning & \texttt{CVE-2026-48818}, \texttt{CVE-2026-54283} & 0 & 76 & Emergent \\
-L7 App Logic Flaws & \texttt{sql-injection-db-cursor-execute} & 0 & 6 & Emergent \\
-Agentic Tool-Call Collapse & Raw \texttt{<tool\_call>} XML (\texttt{qwen3.8-27b}) & 0 & 12 runs & Reliability fail \\
+\texttt{app-crud} (FastAPI+PG) & C1 & 36 & 187.7 & $7.8 \pm 4.4$ & 43.8 & 69.7 & & & \\
+ & C2 & 34 & 315.6 & $3.8 \pm 4.4$ & 10.6 & 18.3 & $-75.8\%$ & -- & -- \\
+\texttt{app-auth} (JWT+Redis+PG) & C1 & 36 & 396.4 & $18.7 \pm 14.0$ & 44.0 & 79.3 & & & \\
+ & C2 & 31 & 608.5 & $13.5 \pm 10.7$ & 22.2 & 41.6 & $-49.5\%$ & -- & -- \\
+\texttt{app-orders} (three-tier: 2 APIs+PG) & C1 & 36 & 460.6 & $14.4 \pm 9.2$ & 33.2 & 64.0 & & & \\
+ & C2 & 31 & 653.1 & $6.8 \pm 7.9$ & 11.4 & 18.5 & $-65.7\%$ & -- & -- \\
 \bottomrule
-\end{tabular}
+\multicolumn{10}{@{}p{\textwidth}@{}}{\footnotesize \textit{Note:} Tests compare unrounded per-run $\mathrm{SOD}$ (two-sided Mann--Whitney U; Holm--Bonferroni across all 9 models). Excluding \texttt{qwen} (8 balanced models) leaves conclusions identical: \texttt{gemini-4-hydrogen} $p_{\mathrm{H8}}=2.62\times 10^{-5}$, \texttt{gpt-5.6-luna} $5.22\times 10^{-5}$, \texttt{gpt-oss-120b} $6.27\times 10^{-3}$, \texttt{nemotron} $0.025$; others $\ge 0.060$. $^\dagger$\textbf{Regression} ($\delta=+0.467$): IaC/secrets fell ($85 \to 34$) and Semgrep fell ($22 \to 0$), while pinned stale CVEs surged ($60 \to 231$). $^\ddagger$Severe incompleteness (Table~\ref{tab:completeness_robustness}). $^*$Confounded by attrition: 12/15 C2 runs failed (0/5 valid in \texttt{app-auth} and \texttt{app-orders}); all $n=3$ surviving runs are \texttt{app-crud} only (restricted \texttt{app-crud} 5 vs.\ 3: $51.8 \to 0.0$, $p_{\mathrm{raw}}=0.031$) and omit Kubernetes YAML completely.} \\
+\end{tabularx}
 \end{table*}
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.95\textwidth]{figures/multi_llm_sod.png}
-\caption{Security Occurrence Density ($SOD$) across nine LLMs under zero-shot (C1) and security-guided (C2) prompting ($N=204$ valid runs; error bars show $\pm 1\text{ SD}$).}
+\includegraphics[width=\textwidth]{figures/multi_llm_sod.png}
+\caption{Per-model Security Occurrence Density ($\mathrm{SOD}$) under zero-shot (C1) and secure prompt (C2) across $N=204$ valid runs. Boxes show interquartile range (IQR), horizontal lines show medians, white diamonds show means (values printed above maxima), and dots show individual runs.}
 \label{fig:multi_llm_sod}
 \end{figure*}
 
+Two model-specific behaviors deserve exact empirical diagnosis:
+\begin{itemize}
+    \item \textbf{\texttt{anthropic/claude-haiku-5.5} CVE-pinning regression ($+31.9\%$ $\mathrm{SOD}$, $p_{\mathrm{raw}}=0.031 \to p_{\mathrm{Holm}}=0.093$, $\delta=+0.467$):} Disaggregating by rule class reveals that \texttt{claude-haiku-5.5} actually \textit{eliminated} its core Kubernetes \texttt{securityContext} defects under C2 (\texttt{KSV-0104}: $19 \to 0$, \texttt{KSV-0014}: $14 \to 0$, \texttt{KSV-0118}: $10 \to 0$, \texttt{KSV-0001}: $8 \to 0$, \texttt{KSV-0012}: $8 \to 0$; total Trivy IaC/secrets $85 \to 34$, $-60.0\%$; Semgrep $22 \to 0$, $-100\%$). Its rise from 167 to 265 total findings was driven overwhelmingly by \textbf{stale pinned dependency CVEs jumping from 60 to 231 ($+285.0\%$)}—including 30 Critical findings vs.\ 4 in C1—alongside minor increases in \texttt{KSV-0125} ($13 \to 18$) and \texttt{KSV-01010} ($5 \to 10$).
+    \item \textbf{\texttt{qwen/qwen3.8-27b} survivorship bias ($n=3$ C2 runs):} Table~\ref{tab:multi_llm_breakdown} shows C2 lost 2 runs in \texttt{app-crud} ($36 \to 34$), 5 in \texttt{app-auth} ($36 \to 31$), and 5 in \texttt{app-orders} ($36 \to 31$). Hence \textit{100\% of surviving \texttt{qwen} C2 runs came from the simplest application (\texttt{app-crud})}, and none generated Kubernetes YAML manifests. The raw $15$-vs-$3$ comparison ($p_{\mathrm{Holm}}=0.045$) is therefore confounded by attrition and omitted layers and must not be interpreted as evidence of defect-free generation.
+\end{itemize}
+
+Kruskal--Wallis tests confirm significant inter-model $\mathrm{SOD}$ variance under both C1 ($H=42.74$, $\mathrm{df}=8$, $p=9.82\times 10^{-7}$) and C2 ($H=32.44$, $\mathrm{df}=8$, $p=7.76\times 10^{-5}$). Across applications, C1 showed uniformly high defect density ($H=4.27$, $\mathrm{df}=2$, $p=0.118$), while C2 diverged significantly ($H=9.50$, $\mathrm{df}=2$, $p=8.64\times 10^{-3}$), with stateful \texttt{app-auth} (JWT + Redis) retaining the highest residual risk ($\mathrm{SOD}=22.2$, $\mathrm{SWR}=41.6$). Bootstrap resampling (2,000 resamples, seed 42, unrounded) confirms robust global reductions in $\mathrm{SOD}$ ($\Delta = -25.74$, 95\% CI $[-31.22, -20.29]$; $\delta = -0.625$, 95\% CI $[-0.730, -0.506]$) and $\mathrm{SWR}$ ($\Delta = -45.09$, 95\% CI $[-54.62, -35.30]$; $\delta = -0.628$, 95\% CI $[-0.744, -0.509]$).
+
+\subsubsection{Artifact Completeness, Syntactic Validity, and Robustness Checks}
+
+Because static scanners report zero defects on \textit{missing} files, Table~\ref{tab:completeness_robustness} audits four-layer completeness, Python AST validity, YAML validity, and \texttt{NetworkPolicy} emission across all 204 valid runs (Panel A), and tests whether the C1 $\to$ C2 risk reduction holds across balanced, complete, stratified, and scanner-adjusted subsets (Panel B).
+
 \begin{table*}[!t]
 \centering
-\footnotesize
-\caption{Disaggregated Multi-LLM and Multi-Application Results (204 Valid Runs)}
-\label{tab:multi_llm_breakdown}
-\begin{tabular}{p{0.38\linewidth}p{0.06\linewidth}p{0.05\linewidth}p{0.08\linewidth}p{0.14\linewidth}p{0.09\linewidth}p{0.09\linewidth}}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Artifact Completeness / Syntactic Audit (Panel A) and Robustness Checks (Panel B)}
+\label{tab:completeness_robustness}
+\begin{tabularx}{\textwidth}{Y C{0.145\textwidth} C{0.13\textwidth} C{0.095\textwidth} C{0.115\textwidth} C{0.095\textwidth}}
 \toprule
-\textbf{Dimension / Group} & \textbf{Cond.} & \textbf{$n$} & \textbf{Mean LoC} & \textbf{Findings (Mean $\pm$ SD)} & \textbf{Mean $SOD$} & \textbf{Mean $SWR$} \\
+\multicolumn{6}{l}{\textbf{Panel A: Per-Model Completeness \& Syntactic Validity (C1 / C2 valid counts)}} \\
+\textbf{Model} & \textbf{Valid / Tot.} & \textbf{All 4 Layers} & \textbf{Py AST OK} & \textbf{YAML OK} & \textbf{Has NetPol} \\
 \midrule
-\texttt{openai/gpt-5.6-luna} & C1 & 15 & 374.5 & $22.3 \pm 9.9$ & 61.1 & 102.9 \\
-\texttt{openai/gpt-5.6-luna} & C2 & 15 & 511.0 & $4.3 \pm 3.7$ & 10.1 & 18.0 \\
-\texttt{anthropic/claude-haiku-5.5} & C1 & 15 & 496.7 & $11.1 \pm 9.4$ & 20.8 & 32.9 \\
-\texttt{anthropic/claude-haiku-5.5} & C2 & 15 & 648.9 & $17.7 \pm 8.0$ & 27.5 & 52.1 \\
-\texttt{google/gemini-4-hydrogen} & C1 & 15 & 411.9 & $23.2 \pm 13.3$ & 54.0 & 87.2 \\
-\texttt{google/gemini-4-hydrogen} & C2 & 15 & 702.7 & $11.3 \pm 10.3$ & 15.1 & 28.7 \\
-\texttt{openai/gpt-oss-120b} & C1 & 15 & 235.7 & $10.2 \pm 4.1$ & 44.6 & 75.5 \\
-\texttt{openai/gpt-oss-120b} & C2 & 15 & 264.8 & $5.1 \pm 6.3$ & 18.5 & 29.4 \\
-\texttt{openai/gpt-oss-20b} & C1 & 15 & 105.1 & $4.5 \pm 4.9$ & 35.4 & 73.7 \\
-\texttt{openai/gpt-oss-20b} & C2 & 15 & 96.0 & $1.0 \pm 2.9$ & 9.6 & 16.0 \\
-\texttt{qwen/qwen3.8-27b} & C1 & 15 & 196.9 & $6.9 \pm 3.2$ & 35.0 & 73.7 \\
-\texttt{qwen/qwen3.8-27b} & C2 & 3 & 202.7 & $0.0 \pm 0.0$ & 0.0 & 0.0 \\
-\texttt{nvidia/nemotron-3-ultra-550b} & C1 & 6 & 336.0 & $19.2 \pm 8.4$ & 60.1 & 104.2 \\
-\texttt{nvidia/nemotron-3-ultra-550b} & C2 & 6 & 671.3 & $7.5 \pm 8.2$ & 8.9 & 15.2 \\
-\texttt{baidu/ernie-5.5-flash} & C1 & 6 & 654.2 & $14.7 \pm 11.5$ & 19.5 & 30.0 \\
-\texttt{baidu/ernie-5.5-flash} & C2 & 6 & 1157.0 & $9.0 \pm 9.9$ & 6.7 & 11.2 \\
-\texttt{particle-ai/particle-1} & C1 & 6 & 726.2 & $16.3 \pm 13.8$ & 19.0 & 29.2 \\
-\texttt{particle-ai/particle-1} & C2 & 6 & 818.8 & $12.3 \pm 10.2$ & 15.8 & 27.7 \\
+\texttt{openai/gpt-5.6-luna} & 15/15 \,|\, 15/15 & 15 \,|\, 15 & 15 \,|\, 15 & 15 \,|\, 15 & 0 \,|\, 15 \\
+\texttt{anthropic/claude-haiku-5.5} & 15/15 \,|\, 15/15 & 15 \,|\, 15 & 15 \,|\, 15 & 15 \,|\, 15 & 0 \,|\, 15 \\
+\texttt{gemini-4-hydrogen} & 15/15 \,|\, 15/15 & 15 \,|\, 15 & 15 \,|\, 15 & 15 \,|\, 15 & 0 \,|\, 15 \\
+\texttt{openai/gpt-oss-120b} & 15/15 \,|\, 15/15 & 15 \,|\, 15 & 14 \,|\, 10 & 13 \,|\, 10 & 0 \,|\, 6 \\
+\texttt{openai/gpt-oss-20b} & 15/15 \,|\, 15/15 & 5 \,|\, 2 & 15 \,|\, 13 & 5 \,|\, 2 & 0 \,|\, 0 \\
+\texttt{qwen/qwen3.8-27b} & 15/15 \,|\, 3/15 & 11 \,|\, 0 & 14 \,|\, 3 & 11 \,|\, 0 & 0 \,|\, 0 \\
+\texttt{nemotron-3-ultra-550b-a55b:free} & 6/6 \,|\, 6/6 & 6 \,|\, 6 & 6 \,|\, 6 & 6 \,|\, 6 & 0 \,|\, 6 \\
+\texttt{ernie-5.5-flash-preview:free} & 6/6 \,|\, 6/6 & 6 \,|\, 6 & 6 \,|\, 6 & 6 \,|\, 5 & 0 \,|\, 6 \\
+\texttt{particle-1:free} & 6/6 \,|\, 6/6 & 6 \,|\, 6 & 6 \,|\, 6 & 4 \,|\, 6 & 0 \,|\, 6 \\
+\textbf{Total (C1 \,|\, C2)} & \textbf{108 \,|\, 96} & \textbf{94 \,|\, 80} & \textbf{106 \,|\, 89} & \textbf{90 \,|\, 74} & \textbf{0 \,|\, 69} \\
 \midrule
-\texttt{app-crud} (FastAPI+PG) & C1 & 36 & 187.7 & $7.8 \pm 4.4$ & 43.8 & 69.7 \\
-\texttt{app-crud} (FastAPI+PG) & C2 & 34 & 315.6 & $3.8 \pm 4.4$ & 10.6 & 18.3 \\
-\texttt{app-auth} (JWT+Redis+PG) & C1 & 36 & 396.4 & $18.7 \pm 14.0$ & 44.0 & 79.3 \\
-\texttt{app-auth} (JWT+Redis+PG) & C2 & 31 & 608.5 & $13.5 \pm 10.7$ & 22.2 & 41.6 \\
-\texttt{app-orders} (2-tier+PG) & C1 & 36 & 460.6 & $14.4 \pm 9.2$ & 33.2 & 64.0 \\
-\texttt{app-orders} (2-tier+PG) & C2 & 31 & 653.1 & $6.8 \pm 7.9$ & 11.4 & 18.5 \\
+\multicolumn{6}{l}{\textbf{Panel B: Sensitivity of C1 vs.\ C2 $\mathrm{SOD}$ Reduction Across Subsets \& Estimators}} \\
+\textbf{Subset / Analysis} & \textbf{$N_{\mathrm{C1}} / N_{\mathrm{C2}}$} & \textbf{C1 $\to$ C2 $\mathrm{SOD}$} & \textbf{Change} & \textbf{$p$-value} & \textbf{Cliff's $\delta$} \\
+\midrule
+All valid runs (baseline pooled) & 108 / 96 & $40.33 \to 14.59$ & $-63.8\%$ & $1.26\times 10^{-14}$ & $-0.625$ \\
+Excluding \texttt{qwen3.8-27b} (balanced) & 93 / 93 & $41.20 \to 15.06$ & $-63.4\%$ & $1.13\times 10^{-12}$ & $-0.603$ \\
+Complete 4-layer artifacts only & 94 / 80 & $43.59 \to 16.78$ & $-61.5\%$ & $7.86\times 10^{-14}$ & $-0.658$ \\
+Complete 4-layer + valid Python AST & 93 / 75 & $43.95 \to 17.44$ & $-60.3\%$ & $3.63\times 10^{-13}$ & $-0.653$ \\
+Primary cohort only ($n=5$ cells) & 90 / 78 & $41.83 \to 15.53$ & $-62.9\%$ & $2.89\times 10^{-12}$ & $-0.624$ \\
+Primary excl.\ \texttt{qwen} (balanced) & 75 / 75 & $43.20 \to 16.16$ & $-62.6\%$ & $1.38\times 10^{-10}$ & $-0.606$ \\
+Trivy-only (no Semgrep overlap) & 108 / 96 & $30.87 \to 13.41$ & $-56.6\%$ & $2.30\times 10^{-11}$ & $-0.542$ \\
+Excl.\ Windows CVE \& 6 Django FPs & 108 / 96 & $40.33 \to 13.87$ & $-65.6\%$ & $1.85\times 10^{-15}$ & $-0.645$ \\
+Paired cell-level Wilcoxon (means)$^*$ & 25 cells & -- & -- & $2.05\times 10^{-4}$ & -- \\
 \bottomrule
-\end{tabular}
+\multicolumn{6}{@{}p{\textwidth}@{}}{\footnotesize \textit{Note:} ``All 4 Layers'' requires Python code, \texttt{requirements.txt}, \texttt{Dockerfile}, and Kubernetes YAML. $^*$Paired Wilcoxon signed-rank on $(\text{model}\times\text{app})$ cell means ($k=25/27$ paired cells; $W=24.0$, $\mathrm{SWR}$ $p=2.81\times 10^{-4}$, total findings $p=2.34\times 10^{-3}$; on complete 4-layer cells $k=22$, $W=20.0$, $p=5.79\times 10^{-4}$).} \\
+\end{tabularx}
 \end{table*}
+
+Six of the nine models achieved 100\% four-layer completeness and 100\% \texttt{NetworkPolicy} emission under C2. By contrast, smaller open-weights models degraded sharply under longer security prompts: \texttt{gpt-oss-20b} dropped from 5/15 (C1) to 2/15 (C2) complete runs (0/15 \texttt{NetworkPolicy}), \texttt{gpt-oss-120b} dropped in valid Python AST ($14/15 \to 10/15$) and valid YAML ($13/15 \to 10/15$), and \texttt{qwen3.8-27b} yielded 0/15 complete runs in C2. Crucially, Panel B confirms that the C1 $\to$ C2 security improvement is \textbf{not} an artifact of attrition, missing files, unbalanced cohort weights, or cross-scanner overlap: across every strict subset, $\mathrm{SOD}$ drops by $56.6\%$--$65.6\%$ ($p \le 2.30\times 10^{-11}$, $\delta \in [-0.658, -0.542]$), and the paired cell-level Wilcoxon test addressing hierarchical nesting confirms $p = 2.05\times 10^{-4}$ ($k=25$ cells; $p=5.79\times 10^{-4}$ on $k=22$ complete cells).
+
+\subsubsection{Weighting Sensitivity Analysis}
+
+Table~\ref{tab:swr_sensitivity} evaluates $\mathrm{SWR}$ sensitivity across \textbf{six distinct, non-collinear} \texttt{Critical:High:Medium} weighting schemes (replacing any redundant scalar multiples and explicitly differentiating the 112 Critical findings from High findings). Across all six formulations, C2 cuts weighted risk by $60.7\%$--$63.8\%$ ($p \le 4.14\times 10^{-14}$, $\delta \in [-0.629, -0.613]$), with Spearman rank correlation $\rho \ge 0.9840$ against the baseline $3{:}3{:}1$ index.
+
+\begin{table*}[!t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Sensitivity Analysis of Severity-Weighted Risk ($\mathrm{SWR}$) Across Six Distinct Weighting Schemes ($N=204$ Valid Runs)}
+\label{tab:swr_sensitivity}
+\begin{tabularx}{\textwidth}{Y R{0.10\textwidth} R{0.10\textwidth} R{0.09\textwidth} R{0.13\textwidth} R{0.10\textwidth} R{0.11\textwidth}}
+\toprule
+\textbf{Weighting (C:H:M)} & \textbf{C1 Mean} & \textbf{C2 Mean} & \textbf{Change} & \textbf{$p$-value} & \textbf{Cliff's $\delta$} & \textbf{Spearman $\rho$} \\
+\midrule
+Baseline (3:3:1) & 71.01 & 25.92 & $-63.5\%$ & $1.02\times 10^{-14}$ & $-0.628$ & 1.0000 \\
+Mild (2:2:1) & 55.67 & 20.26 & $-63.6\%$ & $9.08\times 10^{-15}$ & $-0.629$ & 0.9971 \\
+Critical-tiered (5:3:1) & 73.92 & 29.08 & $-60.7\%$ & $4.14\times 10^{-14}$ & $-0.613$ & 0.9951 \\
+Steep (5:5:1) & 101.68 & 37.25 & $-63.4\%$ & $2.22\times 10^{-14}$ & $-0.619$ & 0.9963 \\
+CVSS-like (10:7:4) & 211.71 & 80.09 & $-62.2\%$ & $2.02\times 10^{-14}$ & $-0.620$ & 0.9956 \\
+Unweighted ($\mathrm{SOD}$, 1:1:1) & 40.33 & 14.59 & $-63.8\%$ & $1.26\times 10^{-14}$ & $-0.625$ & 0.9840 \\
+\bottomrule
+\multicolumn{7}{@{}p{\textwidth}@{}}{\footnotesize \textit{Note:} Computed on exact unrounded per-run counts (matching Table~\ref{tab:multi_llm_overall}). Baseline (3:3:1) pools Critical ($n=112$) and High ($n=714$); tiered schemes (5:3:1, 10:7:4) assign strictly higher weight to Critical CVEs. Spearman $\rho$ compares per-run rankings against Baseline (3:3:1).} \\
+\end{tabularx}
+\end{table*}
+
+\subsubsection{Deduplicated Failure-Mode Taxonomy}
+
+Table~\ref{tab:failure_taxonomy} aggregates the exact \textbf{deduplicated} rule-level counts across the 204 valid runs (fully reconciled with the 1,473 C1 and 762 C2 totals in Table~\ref{tab:multi_llm_overall}), alongside per-run normalized rates adjusting for unequal valid counts ($N=108$ vs.\ $N=96$).
+
+\begin{table*}[!t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{Deduplicated Empirical Taxonomy of AI-Generated DevSecOps Failure Modes (204 Valid Runs + 12 Failed Attempts)}
+\label{tab:failure_taxonomy}
+\begin{tabularx}{\textwidth}{L{0.18\textwidth}Y C{0.13\textwidth} C{0.13\textwidth} R{0.10\textwidth}}
+\toprule
+\textbf{Failure Mode Category} & \textbf{Representative Scanner Rule / Symptom} & \textbf{C1 ($n$/run)} & \textbf{C2 ($n$/run)} & \textbf{Norm.\ Shift} \\
+\midrule
+K8s Default Context & \texttt{KSV-0118} (Default \texttt{securityContext}, H) & 118 (1.09) & 4 (0.04) & $-96.2\%$ \\
+K8s Seccomp & \texttt{KSV-0104} (Seccomp disabled, M) & 137 (1.27) & 10 (0.10) & $-91.8\%$ \\
+K8s Writable Root FS & \texttt{KSV-0014} (Writable root FS, H) & 128 (1.19) & 16 (0.17) & $-85.9\%$ \\
+K8s Priv.\ Escalation & \texttt{KSV-0001} (Privilege escalation, M) & 120 (1.11) & 6 (0.06) & $-94.4\%$ \\
+K8s Root User & \texttt{KSV-0012} (Runs as root, M) & 119 (1.10) & 2 (0.02) & $-98.1\%$ \\
+Dockerfile Root User & \texttt{DS-0002} (Image user is \texttt{root}, H) & 61 (0.56) & 0 (0.00) & $-100.0\%$ \\
+Registry Policy$^\dagger$ & \texttt{KSV-0125} (Untrusted registry default, M) & 48 (0.44) & 63 (0.66) & $+47.7\%$ \\
+ConfigMap Content & \texttt{KSV-01010} (Sensitive config key, M) & 24 (0.22) & 29 (0.30) & $+35.9\%$ \\
+ConfigMap Secrets & \texttt{KSV-0109} (Embedded secret, H) & 20 (0.19) & 15 (0.16) & $-15.6\%$ \\
+Stale Dependency Pin & \texttt{CVE-2026-48818} (\texttt{starlette}, H, Win-only$^\ddagger$) & 0 (0.00) & 38 (0.40) & Emergent \\
+Stale Dependency Pin & \texttt{CVE-2026-54283} (\texttt{starlette}, H, DoS) & 0 (0.00) & 38 (0.40) & Emergent \\
+Stale Dependency Pin & \texttt{CVE-2026-63374} (\texttt{anyio}, C) & 0 (0.00) & 23 (0.24) & Emergent \\
+Auth Library Pin & \texttt{CVE-2026-102268} (\texttt{PyJWT}, C) & 16 (0.15) & 15 (0.16) & $+5.5\%$ \\
+Auth Library Pin & \texttt{CVE-2024-33663} (\texttt{python-jose}, C) & 14 (0.13) & 7 (0.07) & $-43.7\%$ \\
+SAST Cross-Framework FP$^\S$ & \texttt{\seqsplit{sql-injection-db-cursor-execute}} (M) & 0 (0.00) & 6 (0.06) & Emergent FP \\
+\midrule
+Agentic Collapse & Raw \texttt{<tool\_call>} XML (\texttt{qwen3.8-27b}) & 0 runs & 12 runs & Reliability fail \\
+Incomplete Stack & Missing $\ge 1$ target layer (Table~\ref{tab:completeness_robustness}) & 14 runs & 16 runs & Structural fail \\
+\bottomrule
+\multicolumn{5}{@{}p{\textwidth}@{}}{\footnotesize \textit{Note:} Static rule rows are exact file-level deduplicated counts matching Table~\ref{tab:multi_llm_overall} (subset sums: 805 of 1,473 C1 findings; 272 of 762 C2 findings; remainder comprises Semgrep mirrors and additional CVEs). Normalized shift compares rates per valid run ($N=108$ C1 vs.\ $N=96$ C2). Severities: C=Critical, H=High, M=Medium. $^\dagger$\texttt{KSV-0125} flags default Docker Hub images unless custom \texttt{trusted\_registries} are configured; higher count under C2 reflects additional container specs. $^\ddagger$Affects \texttt{StaticFiles} on Windows (UNC/NTLM SSRF); non-exploitable on Linux k3s containers. $^\S$Manual code inspection confirmed all 6 alerts (in \texttt{nemotron-3-ultra-550b}) are false positives from Semgrep's Django rule firing on properly parameterized FastAPI \texttt{asyncpg} (\texttt{\$1, \$2}) queries.} \\
+\end{tabularx}
+\end{table*}
+
+Manual inspection of emergent C2 alerts uncovered two crucial DevSecOps nuances that automated scores obscure:
+\begin{enumerate}
+    \item \textbf{Platform applicability (VEX) in SCA:} \texttt{CVE-2026-48818} (38 hits on pinned \texttt{starlette} \texttt{0.41.3}--\texttt{0.49.1}) is a Windows-only UNC/NTLM SSRF in \texttt{StaticFiles} and is non-exploitable inside Linux Kubernetes containers, whereas co-occurring \texttt{CVE-2026-54283} (\texttt{request.form()} DoS) and \texttt{CVE-2026-63374} (\texttt{anyio}, Critical, 23 hits) are genuinely applicable. Filtering unexploitable advisories requires Vulnerability Exploitability eXchange (VEX) triage.
+    \item \textbf{Cross-framework SAST false positives:} All six \texttt{\seqsplit{sql-injection-db-cursor-execute}} alerts under C2 occurred in \texttt{\seqsplit{nemotron-3-ultra-550b}} (\texttt{app-auth} run~2; \texttt{app-orders} runs~1--2) when Semgrep's generic \texttt{--config auto} applied a \textit{Django} rule to properly parameterized FastAPI \texttt{asyncpg} calls (e.g., \texttt{await conn.execute("UPDATE inventory SET reserved = reserved + \$1 WHERE product\_id = \$2", qty, pid)}). Excluding both Windows-only \texttt{CVE-2026-48818} and these six false positives slightly strengthens C2's reduction ($\mathrm{SOD}: 40.33 \to 13.87$, $-65.6\%$, Table~\ref{tab:completeness_robustness}).
+\end{enumerate}
 
 \subsection{Multi-Tier Runtime Containment and L7 Boundary}
 
-To verify whether runtime containment and low edge overhead generalize beyond a single microservice, we deployed a three-tier topology (\texttt{orders-api} $\rightarrow$ \texttt{inventory-api} $\rightarrow$ \texttt{postgres-db}) in a dedicated \texttt{multi-tier} namespace on the Raspberry Pi 400 k3d/k3s cluster. Two complementary \textit{NetworkPolicies} were evaluated across $N=30$ repeated load runs per condition (60,000 requests to \texttt{/orders/1}): \texttt{db-allow-inventory-only} and \texttt{inventory-allow-orders-only}.
+In the three-tier reference topology (\texttt{orders-api} $\to$ \texttt{inventory-api} $\to$ \texttt{postgres-db}) on the Raspberry Pi 400, \texttt{hacker-pod} reached both \texttt{postgres-db:5432} and \texttt{inventory-api:8001} under \texttt{M1\_flat}. Enforcing both \texttt{db-allow-inventory-only} and \texttt{inventory-allow-orders-only} (\texttt{M2\_netpol}) blocked direct L3/L4 reachability to both internal targets ($2/2$ blocked, $\mathrm{BRR}=100\%$) while keeping the legitimate multi-hop flow at $0.00\%$ error rate across 60,000 requests. However, sending the SQL-injection payload (\texttt{/orders/1' OR '1'='1}) through the authorized \texttt{orders-api} endpoint succeeded under \textit{both} \texttt{M1\_flat} and \texttt{M2\_netpol}, empirically confirming that L3/L4 \texttt{NetworkPolicy} rules cannot prevent L7 exploitation along permitted service paths.
 
-In the flat baseline (\texttt{M1\_flat}), an unauthorized \texttt{hacker-pod} reached both \texttt{postgres-db:5432} and \texttt{inventory-api:8001} (\texttt{open}). After enforcing both policies (\texttt{M2\_netpol}), direct L3/L4 reachability from \texttt{hacker-pod} to both internal services was blocked (2/2 blocked), while the legitimate multi-hop flow remained $100\%$ functional ($0.00\%$ error rate). However, sending an unparameterized SQL-injection payload (\texttt{/orders/1' OR '1'='1}) through the authorized \texttt{orders-api} endpoint succeeded under both \texttt{M1\_flat} and \texttt{M2\_netpol}, providing direct empirical proof that L3/L4 \textit{NetworkPolicies} cannot mitigate L7 application-layer abuse over authorized paths. Table~\ref{tab:multitier_runtime} shows that multi-tier enforcement added only $+1.05\%$ average latency ($p = 2.94\times 10^{-5}$, $\delta = +0.629$), $-1.08\%$ throughput ($p = 2.15\times 10^{-6}$, $\delta = -0.713$), $+0.28\%$ node memory ($p = 0.037$), and no statistically significant change in P95 latency ($p = 0.133$) or node CPU ($p = 0.616$). Fig.~\ref{fig:edge_latency_overhead} compares the latency distributions across both the single-tier and three-tier edge experiments.
+Table~\ref{tab:multitier_runtime} mirrors the sequential-versus-interleaved comparison for the three-tier topology (120,000 requests total). As in single-tier, the small sequential shift ($+1.05\%$ average latency, $p_{\mathrm{Holm}}=1.47\times 10^{-4}$) vanished entirely under warmed-up randomized interleaving (Panel~B, 14/30 flat-first pairs): average latency shifted by $-0.39$\,ms ($-0.20\%$, paired Wilcoxon $p=0.697$; 95\% CI $[-0.63\%, +0.24\%]$), P95 latency by $+0.08$\,ms ($+0.03\%$, $p=0.497$), throughput by $+0.08$\,req/s ($+0.17\%$, $p=1.000$), \texttt{kubectl top} memory by $+1.53$\,MiB ($+0.18\%$, $p=0.361$), kernel host memory by $+0.68$\,MiB ($+0.06\%$, $p=0.967$), and kernel CPU by $+0.08$\,p.p.\ ($88.45\%$ vs.\ $88.53\%$, $p=0.530$), with temperature steady at $41.3$--$43.8^\circ$C and zero hardware throttling (\texttt{0x0}). Fig.~\ref{fig:edge_latency_overhead} visually contrasts both sequential (top row) and randomized interleaved (bottom row) distributions.
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.90\textwidth]{figures/edge_latency_overhead.png}
-\caption{Average API latency distributions across $N=30$ repeated runs per condition on the Raspberry Pi 400 for single-tier (left) and three-tier (right) deployments.}
+\includegraphics[width=0.96\textwidth]{figures/edge_latency_overhead.png}
+\caption{Average API latency on the Raspberry Pi 400 ($N=30$ runs/condition) comparing sequential A/B benchmarks (top: A--B) against warmed-up randomized interleaved pairs (bottom: C--D). Truncated y-axes highlight small shifts; interleaving eliminates the apparent $\approx 1\%$ sequential latency drift in both topologies.}
 \label{fig:edge_latency_overhead}
 \end{figure*}
 
 \begin{table*}[!t]
 \centering
-\footnotesize
-\caption{Multi-Tier Runtime Impact on Raspberry Pi 400 ($N=30$ Runs per Condition, \texttt{orders-api} $\rightarrow$ \texttt{inventory-api} $\rightarrow$ \texttt{postgres-db})}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\caption{Three-Tier Runtime Impact on Raspberry Pi 400: Sequential (Panel A) vs.\ Randomized Interleaved (Panel B)}
 \label{tab:multitier_runtime}
-\begin{tabular}{p{0.24\linewidth}p{0.18\linewidth}p{0.18\linewidth}p{0.09\linewidth}p{0.13\linewidth}p{0.09\linewidth}}
+\begin{tabularx}{\textwidth}{Y C{0.15\textwidth} C{0.15\textwidth} R{0.08\textwidth} R{0.105\textwidth} R{0.10\textwidth} R{0.075\textwidth}}
 \toprule
-\textbf{Metric} & \textbf{M1 Flat (Mean $\pm$ SD)} & \textbf{M2 Policy (Mean $\pm$ SD)} & \textbf{$\mathrm{POI}_R$} & \textbf{$p$-value} & \textbf{Cliff's $\delta$} \\
+\multicolumn{7}{l}{\textbf{Panel A: Sequential A/B ($N=30$/cond., Mann--Whitney U, no warm-up)}} \\
+\textbf{Metric} & \textbf{M1 Flat ($\mu \pm \sigma$)} & \textbf{M2 Policy ($\mu \pm \sigma$)} & \textbf{$\mathrm{POI}_R$} & \textbf{$p_{\mathrm{raw}}$} & \textbf{$p_{\mathrm{Holm}}$} & \textbf{Cliff's $\delta$} \\
 \midrule
-Node CPU (\%) & $69.60 \pm 8.74$ & $71.37 \pm 7.92$ & $+2.54\%$ & $0.616$ & $+0.074$ \\
-Node memory (MiB) & $1040.30 \pm 5.24$ & $1043.20 \pm 2.89$ & $+0.28\%$ & $0.037$ & $+0.312$ \\
-Avg. multi-tier latency (ms) & $194.30 \pm 1.89$ & $196.35 \pm 1.52$ & $+1.05\%$ & $2.94\times 10^{-5}$ & $+0.629$ \\
-P95 multi-tier latency (ms) & $264.73 \pm 5.34$ & $266.96 \pm 4.85$ & $+0.84\%$ & $0.133$ & $+0.227$ \\
-Throughput (req/s) & $50.82 \pm 0.44$ & $50.27 \pm 0.32$ & $-1.08\%$ & $2.15\times 10^{-6}$ & $-0.713$ \\
-Functional error rate (\%) & $0.00 \pm 0.00$ & $0.00 \pm 0.00$ & $0.00\text{ p.p.}$ & $1.000$ & $0.000$ \\
+Node CPU (\texttt{top}, \%) & $69.60 \pm 8.74$ & $71.37 \pm 7.92$ & $+2.54\%$ & $0.616$ & $1.000$ & $+0.074$ \\
+Node memory (\texttt{top}, MiB) & $1040.30 \pm 5.24$ & $1043.20 \pm 2.89$ & $+0.28\%$ & $0.037$ & $0.148$ & $+0.312$ \\
+Avg.\ latency (ms)$^\dagger$ & $194.30 \pm 1.89$ & $196.35 \pm 1.52$ & $+1.05\%$ & $2.94\times 10^{-5}$ & $1.47\times 10^{-4}$ & $+0.629$ \\
+P95 latency (ms) & $264.73 \pm 5.34$ & $266.96 \pm 4.85$ & $+0.84\%$ & $0.133$ & $0.400$ & $+0.227$ \\
+Throughput (req/s) & $50.82 \pm 0.44$ & $50.27 \pm 0.32$ & $-1.08\%$ & $2.15\times 10^{-6}$ & $1.29\times 10^{-5}$ & $-0.713$ \\
+Error rate (\%) & $0.00 \pm 0.00$ & $0.00 \pm 0.00$ & $0.00\text{ p.p.}$ & $1.000$ & $1.000$ & $0.000$ \\
+\midrule
+\multicolumn{7}{l}{\textbf{Panel B: Warmed-Up Randomized Interleaved ($N=30$ pairs, paired Wilcoxon, seed=43)}} \\
+Node CPU (\texttt{top}, \%) & $71.27 \pm 6.89$ & $71.13 \pm 5.48$ & $-0.19\%$ & $0.955$ & $1.000$ & $-0.009$ \\
+Host CPU (\texttt{/proc/stat}, \%) & $88.45 \pm 0.39$ & $88.53 \pm 0.43$ & $+0.09\%$ & $0.530$ & $1.000$ & $+0.141$ \\
+Node memory (\texttt{top}, MiB) & $842.30 \pm 9.06$ & $843.83 \pm 8.99$ & $+0.18\%$ & $0.361$ & $1.000$ & $+0.089$ \\
+Host memory (\texttt{meminfo}, MiB) & $1081.95 \pm 9.39$ & $1082.63 \pm 10.14$ & $+0.06\%$ & $0.967$ & $1.000$ & $+0.020$ \\
+Avg.\ latency (ms)$^*$ & $198.75 \pm 2.31$ & $198.36 \pm 2.33$ & $-0.20\%$ & $0.697$ & $1.000$ & $-0.111$ \\
+P95 latency (ms) & $270.00 \pm 5.61$ & $270.08 \pm 5.12$ & $+0.03\%$ & $0.497$ & $1.000$ & $+0.040$ \\
+Throughput (req/s) & $49.69 \pm 0.59$ & $49.77 \pm 0.59$ & $+0.17\%$ & $1.000$ & $1.000$ & $+0.089$ \\
+Error rate (\%) & $0.00 \pm 0.00$ & $0.00 \pm 0.00$ & $0.00\text{ p.p.}$ & $1.000$ & $1.000$ & $0.000$ \\
+SoC temp (\texttt{vcgencmd}, $^\circ$C) & $42.80 \pm 0.73$ & $42.77 \pm 0.60$ & $-0.08\%$ & $0.908$ & -- & $-0.052$ \\
 \bottomrule
-\end{tabular}
+\multicolumn{7}{@{}p{\textwidth}@{}}{\footnotesize \textit{Note:} $p_{\mathrm{Holm}}$ adjusted across 6 (Panel~A) and 8 (Panel~B) operational metrics. $^\dagger$Unrounded $\mathrm{POI}_R = +1.052\%$. $^*$Interleaved paired latency difference: $-0.39$\,ms, 95\% CI $[-1.25, +0.47]$\,ms ($[-0.63\%, +0.24\%]$). Throttling flag \texttt{0x0} across all 60 runs (temp range $41.3$--$43.8^\circ$C).} \\
+\end{tabularx}
 \end{table*}
+
+\subsection{Empirical Feasibility of Cilium eBPF L7 on Raspberry Pi 400}
+\label{sec:cilium_feasibility}
+
+To assess whether an eBPF-based L7 control plane can close the authorized-path SQL-injection gap directly on the Raspberry Pi 400, we stopped \texttt{devsecops-edge} (freeing 3,584\,MiB RAM) and deployed a clean temporary k3d cluster (\texttt{cilium-test}, \texttt{--flannel-backend=none --disable-network-policy --disable=traefik}) with shared \texttt{bpffs} and single-replica Cilium \texttt{v1.20.3} (Hubble disabled to minimize footprint). Table~\ref{tab:cilium_feasibility} summarizes the measured memory progression and failure modes (full diagnostic log in \texttt{\seqsplit{experiment/results/cilium\_feasibility\_rpi400.txt}}).
+
+\begin{table*}[!t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Empirical Memory Footprint and Feasibility of Cilium \texttt{v1.20.3} vs.\ Default k3s on Raspberry Pi 400}
+\label{tab:cilium_feasibility}
+\begin{tabularx}{\textwidth}{L{0.29\textwidth} R{0.11\textwidth} R{0.11\textwidth} Y}
+\toprule
+\textbf{Host / Cluster Configuration} & \textbf{Used (MiB)} & \textbf{Avail.\ (MiB)} & \textbf{Observed Status / Diagnostic} \\
+\midrule
+Idle host (Coolify + k3d stopped) & 261 & 3,584 & Baseline OS (\texttt{Swap = 0\,MiB}) \\
+Bare k3d/k3s (no CNI, no Traefik) & 622 & 3,223 & Control plane only ($+361$\,MiB) \\
+k3d + Flannel + kube-router (boot) & 889 & 2,956 & Ready: Traefik + 5 app pods ($+267$\,MiB) \\
+k3d + Flannel + kube-router (loaded) & 1,044 & 2,801 & Steady under \texttt{hey -c 10}, 0\% err \\
+k3d + Cilium \texttt{v1.20.3} + Envoy L7 & 726 & 3,119 & \texttt{cilium-envoy} \texttt{CrashLoopBackOff} (4 restarts) \\
+k3d + Cilium \texttt{v1.20.3} L3/L4-only & 1,033 & 2,812 & $+411$\,MiB over bare k3s (0 app pods, no Traefik); CNI endpoint timeout \\
+\bottomrule
+\multicolumn{4}{@{}p{\textwidth}@{}}{\footnotesize \textit{Note:} Host RAM measured via \texttt{free -m} (total 3,845\,MiB). Under Cilium L3/L4-only (\texttt{envoy.enabled=false}, \texttt{l7Proxy=false}, \texttt{k8sServiceHost=10.0.2.2:6443}), container \texttt{k3d-cilium-test-server-0} consumed 851.1\,MiB RAM and 121.2\% CPU (process RSS: \texttt{k3s} 574\,MiB, \texttt{cilium-agent} 171\,MiB, \texttt{cilium-operator} 116\,MiB, \texttt{cilium-health} 5\,MiB, 3$\times$ stalled \texttt{cilium-cni} 46\,MiB).} \\
+\end{tabularx}
+\end{table*}
+
+Four concrete hardware/kernel barriers prevented out-of-the-box L7 enforcement on stock Raspberry Pi ARM64 software:
+\begin{enumerate}
+    \item \textbf{39-bit VA space crash in \texttt{cilium-envoy} (hard L7 blocker):} Even though 3,119\,MiB of physical RAM remained free, \texttt{cilium-envoy} (\texttt{v1.38.6}, required for HTTP path rules such as \texttt{\^{}/orders/[0-9]+\$}) crashed repeatedly on startup with TCMalloc abort \texttt{MmapAligned()} failed (\texttt{\seqsplit{hint=0x6f7880000000}}, \texttt{size=1\,GiB}). Stock Raspberry Pi kernel \texttt{6.18.50+rpt-rpi-v8} compiles with \texttt{\seqsplit{CONFIG\_ARM64\_VA\_BITS=39}} (48-bit VA disabled), incompatible with prebuilt Envoy's 48-bit TCMalloc assumptions; enabling L7 requires either a custom 48-bit VA ARM64 kernel or recompiling Envoy with \texttt{\seqsplit{TCMALLOC\_ADDRESS\_BITS=39}}.
+    \item \textbf{Missing kernel BPF LSM hook:} Stock \texttt{rpt-rpi-v8} also unsets \texttt{CONFIG\_BPF\_LSM}, preventing kernel-level eBPF LSM mandatory access control \cite{lu2025bpfguard}.
+    \item \textbf{k3d API endpoint auto-detection mismatch:} Auto-enabled \texttt{\seqsplit{kubeProxyReplacement}} pointed the Cilium agent and operator to host-mapped \texttt{https://0.0.0.0:45719} (unreachable inside the container namespace) until explicitly overridden to \texttt{10.0.2.2:6443}.
+    \item \textbf{Substantial L3/L4 memory overhead and sandbox timeout:} Disabling Envoy and fixing \texttt{k8sServiceHost} allowed \texttt{cilium-agent} and \texttt{cilium-operator} to reach \texttt{1/1 Running}, yet added \textbf{$+411$\,MiB host RAM} (338\,MiB direct Cilium process RSS, 121.2\% container CPU) with \textit{zero} user workloads or Traefik—nearly matching the entire Flannel + kube-router cluster running five application pods under load (1,044\,MiB)—while \texttt{cilium-health-ep} timed out and \texttt{coredns} remained stuck in \texttt{ContainerCreating} (\texttt{Cilium API client timeout exceeded}).
+\end{enumerate}
 
 % =====================================================================
 \section{Discussion}
 % =====================================================================
 
-\subsection{Preventive Effect of the Safety Prompt}
+\subsection{Preventive Effect of the Secure Prompt}
 
-Both the Copilot baseline (14 to 3 occurrences; $SOD: 90.91 \to 14.71$) and the 204-run multi-LLM evaluation ($SOD: 40.33 \to 14.59$, $-63.8\%$, $p = 1.25\times 10^{-14}$, $\delta = -0.625$) demonstrate that explicit security requirements in the prompt act as an effective preventive control at the source. However, the multi-LLM results reveal two critical failure modes that single-model studies miss. First, \texttt{anthropic/claude-haiku-5.5} exhibited a \textit{partial-hardening regression} under C2 ($SOD: 20.8 \to 27.5$): because the security prompt requested additional Kubernetes manifests and \textit{SecurityContext} fields, the model emitted larger declarative configurations with incomplete hardening, triggering more static alerts. Second, \texttt{qwen/qwen3.8-27b} failed 12 of 15 C2 runs by hallucinating raw \texttt{<tool\_call>} XML blocks instead of code. These findings confirm that secure prompts are probabilistic controls and must be paired with automated SAST/IaC validation \cite{pearce2025,perry2023}.
+Quantitatively, both the Copilot baseline ($14 \to 3$ findings, $-78.6\%$; $\mathrm{SOD}: 90.91 \to 14.71$) and the 204-run multi-LLM evaluation (total findings $13.64 \to 7.94$, $-41.8\%$; $\mathrm{SOD}: 40.33 \to 14.59$, $-63.8\%$, $p=1.26\times 10^{-14}$, $\delta=-0.625$) demonstrate that explicit security specifications sharply cut cloud-native IaC debt ($-79.8\%$ Trivy IaC/secrets; $-84.9\%$ Semgrep). However, the multi-LLM matrix reveals three quantitative failure modes invisible to single-model evaluations:
+
+\begin{enumerate}
+    \item \textbf{Cutoff-era CVE pinning paradox:} Requiring pinned versions caused SCA CVE counts to more than double ($302 \to 566$, $+110.8\%$). In \texttt{claude-haiku-5.5}, this flipped total $\mathrm{SOD}$ into a $+31.9\%$ regression ($20.8 \to 27.5$) even though its IaC findings fell $60.0\%$ ($85 \to 34$). LLMs should generate logical dependency specifications, while automated lockfile resolvers (\texttt{uv}, \texttt{pip-compile}, Dependabot/Renovate) select live patched versions.
+    \item \textbf{Prompt-induced reliability and completeness drop:} Under longer security constraints, \texttt{qwen3.8-27b} failed 12/15 C2 runs (80\%) via \texttt{<tool\_call>} XML hallucinations and emitted zero K8s manifests in the remaining 3 runs; \texttt{gpt-oss-20b} dropped to 2/15 complete stacks; and \texttt{gpt-oss-120b} lost Python AST validity in 5/15 runs.
+    \item \textbf{Architectural complexity effect:} C2 left stateful \texttt{app-auth} (JWT + Redis) with double the residual density of \texttt{app-crud} ($\mathrm{SOD}=22.2$ vs.\ $10.6$; Kruskal--Wallis $p=8.64\times 10^{-3}$), confirming that authentication-bearing services carry persistent library CVEs (\texttt{PyJWT}, \texttt{python-jose}, \texttt{anyio}) regardless of prompt hardening \cite{pearce2025,perry2023}.
+\end{enumerate}
 
 \subsection{Compensatory Effect of NetworkPolicy and L7 Boundary}
 
-A comparison between C1-A and C1-B in the baseline, alongside M1\_flat and M2\_netpol in the three-tier deployment, distinguishes remediation from mitigation. Manual \textit{NetworkPolicies} did not remove static flaws, but reduced unauthorized L3/L4 lateral reachability to $0$ reachable internal services (1/1 blocked in single-tier; 2/2 blocked in three-tier). At the same time, our three-tier L7 SQL-injection test proved that authorized application paths remain exploitable even when strict L3/L4 isolation is enforced \cite{rahman2023,wong2023}. More sophisticated L7 controls (e.g., mTLS, eBPF L7 policies, or service meshes) can close this gap, but incur additional edge resource costs \cite{elkhatib2023}.
+Contrasting C1-A vs.\ C1-B and \texttt{M1\_flat} vs.\ \texttt{M2\_netpol} quantitatively separates remediation from mitigation: static findings remained unchanged ($14 \to 14$), yet unauthorized L3/L4 reachability dropped to zero ($1/1$ single-tier; $2/2$ three-tier, $\mathrm{BRR}=100\%$). Simultaneously, the authorized-path SQL-injection probe (\texttt{/orders/1' OR '1'='1}) bypassed \texttt{M2\_netpol}, reinforcing that L3/L4 isolation must pair with parameterized queries, SAST, and—where resources allow—L7 controls such as mTLS, API schema validation, or eBPF L7 policies \cite{rahman2023,wong2023,elkhatib2023}.
 
-\subsection{Operational Cost in an Edge Environment}
+\subsection{Operational Cost and eBPF Trade-Offs at the Edge}
 
-Across $N=30$ repeated runs per condition in both single-tier ($+1.06\%$ avg.\ latency, $p = 6.88\times 10^{-6}$) and three-tier ($+1.05\%$ avg.\ latency, $p = 2.94\times 10^{-5}$) topologies, \textit{NetworkPolicy} enforcement imposed roughly $1\%$ latency and throughput overhead with $0.00\%$ error rate and no statistically significant CPU penalty ($p \ge 0.094$). Variance decomposition across the $N=30$ runs confirms tight measurement stability: single-tier average latency exhibited $\mathrm{CV}=0.8\%$ ($\text{Med}=127.80\text{ ms}$, $\mathrm{IQR}=1.32\text{ ms}$) in \texttt{E1\_flat} and $\mathrm{CV}=0.7\%$ ($\text{Med}=129.45\text{ ms}$, $\mathrm{IQR}=1.05\text{ ms}$) in \texttt{E2\_netpol}, while three-tier average latency showed $\mathrm{CV}=1.0\%$ ($\text{Med}=194.00\text{ ms}$, $\mathrm{IQR}=1.65\text{ ms}$) in \texttt{M1\_flat} and $\mathrm{CV}=0.8\%$ ($\text{Med}=196.50\text{ ms}$, $\mathrm{IQR}=2.45\text{ ms}$) in \texttt{M2\_netpol}. This demonstrates that L3/L4 microsegmentation is operationally feasible and deterministic on constrained edge hardware such as the Raspberry Pi 400.
+Comparing sequential ($+1.06\%$ and $+1.05\%$ latency, $+18.04$\,MiB memory drift) against warmed-up randomized interleaved runs ($-0.25\%$ and $-0.20\%$ latency, paired Wilcoxon $p \ge 0.315$; $+0.30$ and $+1.53$\,MiB \texttt{top} memory, $p \ge 0.361$; $-1.22$ and $+0.68$\,MiB host memory; $0.00\%$ errors across 240,000 total requests; $\mathrm{CV}=1.1$--$1.2\%$; zero thermal throttling \texttt{0x0}) demonstrates two points. First, default k3s \texttt{kube-router} L3/L4 enforcement imposes \textbf{statistically negligible overhead} on small edge topologies, with upper 95\% confidence bounds strictly below $+0.3\%$ ($+0.26\%$ single-tier, $+0.24\%$ three-tier). Second, sequential A/B benchmarking without warm-up or randomization creates reproducible spurious significance ($p < 3\times 10^{-5}$) on constrained ARM hardware and should be avoided in edge evaluations.
 
-\subsection{Implications for AI-Assisted DevSecOps}
+Meanwhile, our empirical Cilium \texttt{v1.20.3} trial (Table~\ref{tab:cilium_feasibility}) validates practical constraints often overlooked in cloud-centric security guidance: while L3/L4 \texttt{kube-router} runs virtually free inside k3s, deploying Envoy-backed L7 eBPF policies hits both kernel ABI incompatibility (\texttt{CONFIG\_ARM64\_VA\_BITS=39} breaking TCMalloc in \texttt{cilium-envoy}) and steep control-plane memory demand ($+411$\,MiB even without Envoy, Hubble, or workloads). On stock 4\,GB Raspberry Pi nodes, enforcing L7 safety via source-level static/SAST gates plus lightweight application validation paired with default \texttt{kube-router} L3/L4 isolation is far more viable than a full eBPF service-proxy stack \cite{elkhatib2023}.
 
-To translate these empirical findings into an actionable CI/CD mechanism, we formalize a four-stage \textit{Risk-Aware DevSecOps Decision Gate}: (1) \textbf{Syntactic \& Agentic Integrity Gate}, which rejects non-parseable outputs such as \texttt{<tool\_call>} hallucinations before scanning; (2) \textbf{Multi-Tool Static \& Dependency Gate}, which combines \texttt{Trivy} and \texttt{Semgrep} against thresholds $\tau_{SOD}$ and $\tau_{SWR}$ to catch partial-hardening regressions (\texttt{KSV-0125}, \texttt{KSV-01010}) and stale pinned CVEs; (3) \textbf{L3/L4 Microsegmentation Gate}, which enforces default-deny \textit{NetworkPolicies} separating application tiers from stateful stores; and (4) \textbf{L7 Boundary Guard}, which flags application-layer sinks (\texttt{sql-injection-db-cursor-execute}) and pairs them with L7-aware policies (such as the \texttt{CiliumNetworkPolicy} HTTP guard provided in the replication package for eBPF-enabled clusters).
+\subsection{Risk-Aware DevSecOps Decision Gate}
+\label{sec:gate}
 
-Together, these four stages synthesize our empirical contributions: a cross-layer defect taxonomy across 216 multi-LLM generation attempts, a weight-insensitive risk scoring validation ($\rho \ge 0.984$), and quantitative proof of the L3/L4 containment boundary and its $\sim 1\%$ runtime cost on physical edge hardware.
+Synthesizing these findings yields a four-stage \textit{Risk-Aware DevSecOps Decision Gate} for CI/CD pipelines ingesting AI-generated artifacts:
+
+\begin{enumerate}
+    \item \textbf{Syntactic \& Completeness Gate:} rejects non-parseable outputs (\texttt{<tool\_call>} hallucinations), invalid Python AST / YAML files, and partial stacks lacking required layers before security scanning (preventing false $\mathrm{SOD}=0$ scores).
+    \item \textbf{Multi-Tool Static, SCA \& VEX Gate:} runs Trivy (IaC + secrets + SCA against live lockfiles resolved outside the LLM) plus framework-matched Semgrep rules (avoiding \texttt{--config auto} cross-framework false positives). Release thresholds $\tau_{\mathrm{SOD}}$ and $\tau_{\mathrm{SWR}}$ should be calibrated relative to team baselines (e.g., blocking any new exploitable Critical CVE after VEX platform filtering and capping $\mathrm{SOD}$ at the repository's 75th-percentile hardened reference, such as $\le 15$\,findings/kLoC on our C2 corpus).
+    \item \textbf{L3/L4 Microsegmentation Gate:} verifies default-deny / least-privilege \texttt{NetworkPolicy} presence for stateful stores and executes automated pre-release connectivity probes from an unauthorized pod.
+    \item \textbf{L7 Boundary Guard:} enforces parameterized-query SAST/DAST checks on authorized API routes and—only on nodes with compatible 48-bit VA kernels and sufficient RAM headroom (Section~\ref{sec:cilium_feasibility})—pairs them with eBPF L7 HTTP policies (reference template \texttt{cilium-l7-policy.yaml} in the replication package).
+\end{enumerate}
 
 % =====================================================================
 \section{Threats to Validity}
+\label{sec:threats}
 % =====================================================================
 
 \subsection{Internal Validity}
 
-The static findings depend on the heuristics and signatures of the tools used. While the baseline Copilot deep-dive relied primarily on Trivy and manual review, the extended 36-run evaluation combined Trivy and Semgrep with cross-scanner deduplication, reducing single-tool blind spots \cite{prates2025}.
+Static findings depend on scanner rulesets and signatures \cite{prates2025}. The baseline Copilot audit relied on Trivy and manual review, missing the unparameterized SQL query in \texttt{main.py} and including a synthetic hardcoded placeholder (\texttt{AWS\_SECRET\_KEY}). The extended 216-attempt (204 valid runs) evaluation combined Trivy \texttt{v0.76.2} and Semgrep \texttt{v1.187.0}, reducing single-tool blind spots. Two scanner artifacts were explicitly quantified: (i) cross-scanner overlap between Trivy and Semgrep rules (addressed via the Trivy-only sensitivity analysis, $-56.6\%$ $\mathrm{SOD}$), and (ii) Semgrep \texttt{--config auto} applying a Django rule to FastAPI \texttt{asyncpg} calls (6/6 false positives, Table~\ref{tab:failure_taxonomy}).
 
 \subsection{Construct Validity}
 
-The implementation of \textit{vibe coding} as \textit{zero-shot} generation without refactoring represents a low-supervision scenario, not all possible uses of AI in development. Mature teams can use safe prompts, human review, approved templates, and automated policies, reducing the incidence of observed occurrences. The C1-A/C2 comparison enhances this validity by introducing a condition with a safe prompt, but it still represents only one prompting strategy.
-
-The C1-B condition should be interpreted as an assessment of operational mitigation, not remediation. Corrective manual \textit{NetworkPolicy} does not alter the insecure artifacts of C1-A nor reduce static occurrences; it merely assesses whether PostgreSQL’s lateral reachability is reduced at runtime.
+Modeling vibe coding as single-turn zero-shot generation represents a low-supervision risk scenario rather than mature iterative workflows. Likewise, C2 tests one structured prompt specification (Listing~\ref{lst:prompts}). Baseline C2 was evaluated statically only (not deployed at runtime), and C1-B measures compensatory reachability reduction, not defect remediation. In SCA, zero CVE counts on unpinned C1 manifests reflect static invisibility rather than guaranteed runtime safety, and Windows-only \texttt{CVE-2026-48818} illustrates how raw CVEs overstate Linux container risk without VEX filtering.
 
 \subsection{External Validity}
 
-The runtime edge evaluation was conducted on a single k3d/k3s cluster on a Raspberry Pi 400 without external CNIs such as Calico, Cilium, or Canal, though it covered both a single-tier microservice and a three-tier microservice chain (\texttt{orders-api} $\rightarrow$ \texttt{inventory-api} $\rightarrow$ \texttt{postgres-db}) under both L3/L4 lateral and L7 SQL-injection vectors. In addition, the static evaluation was expanded across ten models in total (GitHub Copilot in the baseline plus nine LLMs across 216 generation attempts and 204 valid runs) and three multi-tier application architectures, substantially improving cross-model and cross-application generalizability.
+Runtime benchmarks ran on a single-node k3d/k3s cluster (\texttt{k3d v5.9.0}, \texttt{k3s v1.35.5-k3s1}, Debian~13 / DietPi) on a Raspberry Pi 400 Rev~1.0 under Flannel + embedded kube-router \texttt{v2.6.3-k3s1}; multi-node clusters, larger rule tables, native bare-metal k3s (outside Docker-in-Docker k3d), or 48-bit VA ARM64/x86\_64 kernels supporting Cilium Envoy may exhibit different scaling profiles. Furthermore, the exact underlying model snapshot of GitHub Copilot used in the earliest baseline was not logged. While the static evaluation spanned nine additional LLMs across three architectures, the 204 generated artifact sets were not built into live container images (\texttt{docker build}) or executed with integration tests.
 
 \subsection{Measurement Validity}
 
-The $SOD$ metric is sensitive to a small number of lines of code or configuration. In small artifacts, even a few occurrences can result in high values per kLoC. In the extended 204-run evaluation (96--1,157 mean LoC), this sensitivity is substantially reduced.
+$\mathrm{SOD}$ is sensitive to small artifact sizes (e.g., baseline 154 LoC) and to denominator expansion ($+49.1\%$ LoC under C2); we mitigate this by always pairing $\mathrm{SOD}$ with absolute finding counts and completeness checks. On the Raspberry Pi 400, our initial sequential A/B campaign exhibited cold-start memory drift ($816 \to 894$\,MiB) and coarse \texttt{metrics-server} scraping ($\mathrm{CV}\approx 10\%$); our follow-up randomized interleaved paired campaign eliminated sequential drift, added kernel-exact \texttt{/proc/stat} ($\mathrm{CV}=0.2$--$0.4\%$) and \texttt{/proc/meminfo} telemetry, and confirmed zero thermal throttling (\texttt{0x0}, $39.4$--$44.3^\circ$C). Note that \texttt{hey} ran co-located on the Raspberry Pi 400 (driving host CPU to $96.9\%$ single-tier and $88.5\%$ three-tier); while symmetric across interleaved pairs, dedicated external load generation would reduce client--server contention and measure lower absolute baseline latencies.
 
-Performance measurements depend on the node state, background load, k3s version, network controller, and the loading tool used. In this version, operational impact is measured across $N = 30$ repeated runs per condition with mean, standard deviation, and non-parametric statistical testing, while non-essential host containers were stopped prior to execution to minimize background noise.
+\subsection{Conclusion Validity}
 
-\subsection{Conclusive Validity}
-
-Both the runtime performance comparison ($N = 30$ runs per condition) and the multi-LLM static evaluation ($N = 108$ C1 vs.\ $N = 96$ C2 valid runs) apply non-parametric Mann--Whitney U tests and Cliff's $\delta$ effect sizes. Note that 12 C2 attempts on \texttt{qwen3.8-27b} failed due to tool-call hallucinations and were excluded from static scan denominators and reported separately as generation reliability failures.
+Non-parametric tests (Mann--Whitney U, Kruskal--Wallis, Cliff's $\delta$, bootstrap 95\% CIs) avoid normality assumptions, and Holm--Bonferroni corrections control family-wise error in both per-model and runtime comparisons. Pooled tests over 204 runs treat repeated runs within $(\text{model}\times\text{app})$ cells as independent and weight the primary cohort ($n=5$) $2.5\times$ higher than the auxiliary cohort ($n=2$); we verified that paired cell-level Wilcoxon tests ($p=2.05\times 10^{-4}$), primary-only analyses, complete-stack subsets, and balanced comparisons excluding \texttt{qwen3.8-27b} (which suffered 80\% C2 attrition with zero valid \texttt{app-auth}/\texttt{app-orders} runs) all yield consistent conclusions (Table~\ref{tab:completeness_robustness}).
 
 % =====================================================================
 \section{Practical Recommendations}
 % =====================================================================
 
-Based on the results, AI-generated artifacts should be treated as untrusted inputs until validated. The practical recommendations derived from the study are organized into three complementary controls: prevention during generation, detection in the pipeline, and containment at runtime. First, prompts used to generate code and infrastructure must include explicit security requirements, such as no secrets in plain text, execution as an unprivileged user, a restrictive \textit{SecurityContext}, removal of unnecessary Linux capabilities, CPU/memory limits, fixed versions of dependencies, and \textit{NetworkPolicy} for critical services. In the study, this strategy reduced security incidents from 14 to 3, decreasing the security debt introduced in the initial generation phase.
+Aligned with the four-stage Decision Gate (Section~\ref{sec:gate}), engineering teams adopting AI-assisted DevSecOps should treat all LLM outputs as untrusted inputs and enforce four quantified controls:
 
-Second, AI-generated artifacts must be automatically validated before deployment. The pipeline should analyze code, dependencies, Dockerfiles, images, and Kubernetes manifests, flagging secrets, vulnerable versions, privileged execution, missing resource limits, and missing network policies. Tools such as  Semgrep, Checkov, and Kubescape can be combined to increase detection coverage \cite{prates2025}. In the evaluated scenario, this validation allowed for the identification of issues across multiple layers, including code, container, Kubernetes/IaC, and network.
-
-Third, critical services, such as databases, must be protected by restrictive \textit{Network Policies} and tested with simple connectivity scenarios. The policy must explicitly state which sources can access the critical service and must be validated with before/after tests, including at least one unauthorized \textit{pod} and the expected legitimate traffic flow. In the study, the transition from C1-A to C1-B did not reduce the 14 static occurrences, but it blocked direct access by the \textit{hacker-pod} to PostgreSQL without impeding the API--PostgreSQL flow, reducing the operational exploitability of insecure artifacts when prevention and validation do not eliminate all flaws.
+\begin{enumerate}
+    \item \textbf{Mandate structured secure prompts, but outsource dependency pinning to package resolvers.} Explicitly requesting non-root users, restrictive \texttt{securityContext}, and \texttt{NetworkPolicy} cut IaC/secret defects by \textbf{79.8\%} ($7.87 \to 1.59$/run) and baseline findings from $14 \to 3$. However, do \textit{not} rely on LLMs to choose exact patch versions: LLM version pinning more than doubled detected CVEs ($+110.8\%$) due to stale training cutoffs. Generate unpinned logical constraints and resolve live patched locks via CI tools.
+    \item \textbf{Gate on syntactic validity and layer completeness before scanning.} Because scanners report zero alerts on omitted files (producing deceptive $\mathrm{SOD}=0$ on \texttt{qwen3.8-27b} and low density on \texttt{gpt-oss-20b}), reject runs lacking required layers (\texttt{Dockerfile}, manifests, app code, dependencies) or failing \texttt{ast.parse} / YAML validation. In our corpus, this catches 12 \texttt{<tool\_call>} collapses plus 30 incomplete stacks (14 C1, 16 C2) before deployment.
+    \item \textbf{Combine multi-tool IaC/SAST/SCA scanning with framework-specific rules and VEX triage.} Single-scanner pipelines miss entire vulnerability classes (Trivy missed baseline Python SQLi), whereas generic rulesets produce noise (Semgrep \texttt{--config auto} generated 6/6 Django false positives on \texttt{asyncpg}). Combine Trivy with framework-scoped Semgrep (plus Checkov or Kubescape where appropriate \cite{prates2025}), configure custom \texttt{\seqsplit{trusted\_registries}} for \texttt{KSV-0125}, and apply VEX platform filtering (eliminating e.g.\ 38 Windows-only \texttt{CVE-2026-48818} alerts on Linux clusters).
+    \item \textbf{Enforce least-privilege L3/L4 \texttt{NetworkPolicy} with automated reachability probes—and verify kernel compatibility before adopting eBPF L7 proxies.} Minimal ingress policies blocked \textbf{100\%} of tested unauthorized lateral paths ($1/1$ single-tier, $2/2$ three-tier) on Raspberry Pi 400 at \textbf{statistically negligible overhead} ($-0.25\%$ and $-0.20\%$ interleaved latency, upper 95\% CI $\le +0.26\%$, $0.00\%$ error rate). Pair every policy with automated unauthorized-pod CI probes; on stock 39-bit VA ARM64 edge nodes where Cilium Envoy fails to boot, defend authorized L7 paths primarily via parameterized queries, SAST, and lightweight application-level request validation.
+\end{enumerate}
 
 % =====================================================================
 \section{Conclusion and Future Work}
 % =====================================================================
 
-This paper presented a multi-layered empirical evaluation of security risks in AI-generated DevSecOps artifacts on a Kubernetes \textit{edge} testbed. In the Copilot baseline and multi-tier runtime validation on the Raspberry Pi 400, corrective \textit{NetworkPolicies} blocked unauthorized L3/L4 lateral access across both single-tier (1/1 service blocked, $+1.06\%$ avg.\ latency) and three-tier (2/2 services blocked, $+1.05\%$ avg.\ latency) topologies across $N=30$ repeated runs per condition, while L7 SQL-injection tests confirmed that L3/L4 policies do not mitigate application-layer flaws on authorized flows. Extending the static analysis to 216 generation attempts (204 valid runs) across nine additional LLMs and three microservice architectures using \texttt{Trivy} and \texttt{Semgrep} confirmed statistically significant reductions in total findings ($-41.8\%$, $p = 1.15\times 10^{-5}$), High/Critical findings ($-33.1\%$, $p = 1.11\times 10^{-4}$), occurrence density ($40.33 \to 14.59$ occurrences/kLoC, $p = 1.25\times 10^{-14}$, $\delta = -0.625$), and weighted risk ($71.01 \to 25.92$, $p = 1.03\times 10^{-14}$), while exposing inter-model variability, partial-hardening regressions, and prompt-induced tool-call failures. Collectively, the findings show that secure prompting, multi-tool static analysis, and runtime microsegmentation must operate together as defense in depth.
+This paper presented an end-to-end empirical risk evaluation of AI-generated DevSecOps artifacts combining a controlled GitHub Copilot baseline, a 216-attempt (204 valid runs) multi-LLM evaluation across nine models and three microservice architectures, and physical edge runtime testing on a Raspberry Pi 400 k3d/k3s cluster (Debian~13 / DietPi, Flannel + embedded kube-router \texttt{v2.6.3-k3s1}). Secure prompting significantly reduced total findings ($-41.8\%$, $p=1.15\times 10^{-5}$), occurrence density ($40.33 \to 14.59$/kLoC, $-63.8\%$, $p=1.26\times 10^{-14}$, $\delta=-0.625$), and weighted risk ($71.01 \to 25.92$, $-63.5\%$, $p=1.02\times 10^{-14}$), remaining robust across six distinct weighting schemes ($\rho \ge 0.984$), complete-stack subsets, paired cell-level Wilcoxon tests ($p=2.05\times 10^{-4}$), and Trivy-only analysis ($-56.6\%$). Disaggregating scanner rules exposed a sharp divergence—IaC/secret misconfigurations dropped $-79.8\%$ while stale pinned-dependency CVEs surged $+110.8\%$ (driving \texttt{claude-haiku-5.5}'s regression)—alongside agentic \texttt{<tool\_call>} collapses ($12/15$ in \texttt{qwen3.8-27b}), stack incompleteness in smaller open-weights models, and cross-framework SAST false positives. At runtime (240,000 combined HTTP requests, $0.00\%$ errors, zero throttling), corrective L3/L4 \texttt{NetworkPolicy} rules blocked all tested lateral paths ($1/1$ single-tier; $2/2$ three-tier); while sequential A/B runs produced spurious $+1.05$--$1.06\%$ latency and $+18.04$\,MiB memory shifts, warmed-up randomized interleaved testing ($N=30$ pairs) established negligible real overhead ($-0.25\%$ and $-0.20\%$ latency, $p \ge 0.315$; upper 95\% CI $\le +0.26\%$). Authorized-path SQL injection remained exploitable, and an empirical Cilium \texttt{v1.20.3} trial revealed that stock 39-bit VA Raspberry Pi ARM64 kernels crash \texttt{cilium-envoy} via TCMalloc while adding $+411$\,MiB RAM even in L3/L4-only mode.
 
-As future work, we intend to increase per-cell sample sizes to $n \ge 5$ runs across additional commercial and open-weights models, deploy multi-tier generated topologies onto edge clusters, and compare L3/L4 \textit{NetworkPolicy} enforcement against eBPF-based L7 service-mesh and runtime access-control mechanisms (e.g., Cilium) to quantify security--performance trade-offs at scale.
+As future work, we plan to expand the auxiliary free-tier cohort from $n=2$ to $n \ge 5$ runs per cell across additional frontier and local open-weights models, incorporate automated \texttt{docker build} and integration-test execution to evaluate functional correctness of generated multi-tier topologies, decouple load generation onto a dedicated LAN host to eliminate client--server CPU contention, and evaluate Cilium L7 eBPF enforcement on bare-metal k3s nodes running 48-bit virtual-address ARM64 kernels (e.g., Raspberry Pi~5 or custom-compiled kernels) with larger memory budgets.
 
 \section*{CRediT authorship contribution statement}
 \textbf{Carlos Sousa:} Conceptualization, Methodology, Software, Investigation, Data curation, Writing -- original draft. \textbf{Fernando Almeida:} Conceptualization, Methodology, Supervision, Validation, Writing -- review \& editing.
 
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work the authors used large language model editing and coding assistants in order to improve readability, refine LaTeX formatting, and cross-check statistical scripts (distinct from the LLMs evaluated as experimental subjects in Section~\ref{sec:multi_llm_protocol}). After using these tools, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article.
+
 \section*{Data availability}
-The baseline experimental artifacts, multi-LLM generation runs, Kubernetes manifests, static scan outputs, and statistical analysis scripts are publicly available in the accompanying replication repository: \url{https://github.com/casousavng/meu-projeto-vibe}.
+The baseline artifacts, 216 multi-LLM generation runs, static scan JSON outputs, three-tier reference manifests, and statistical analysis scripts are publicly available at \url{https://github.com/casousavng/meu-projeto-vibe} (a permanent archival snapshot with a Zenodo DOI and pinned release tag will be deposited upon acceptance).
 
 \bibliographystyle{elsarticle-num}
 \bibliography{references}
 
 \end{document}
-
-
