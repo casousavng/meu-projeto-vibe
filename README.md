@@ -10,7 +10,7 @@ Replication package and Elsevier (`elsarticle`) manuscript prepared for **Inform
 
 - `paper/` — Elsevier LaTeX manuscript (`elsarticle`):
   - `article.tex` — Main manuscript (frontmatter, ORCIDs, CRediT, Competing Interest, Funding, GenAI declaration, Data availability, BibTeX)
-  - `references.bib` — Verified BibTeX bibliography (38 entries)
+  - `references.bib` — Verified BibTeX bibliography (48 entries)
   - `highlights.txt` — 5 submission highlights ($\le 85$ characters each)
   - `supplementary.tex` — Supplementary manifests, `NetworkPolicy`, and validation commands
   - `figures/` — `networkpolicy-architecture_en.png`, `multi_llm_sod.png`, `edge_latency_overhead.png`
